@@ -129,3 +129,61 @@
   .program-directory .profile-link > span:first-child { display: block; }
   .program-directory .profile-link { min-height: 3.45rem; }
 }
+
+/* The reel, memory stack and gate share a single strip of copper. */
+.studio-bridge { padding-block: .5rem 1rem; }
+.bridge-machines {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  margin-inline: auto;
+  max-width: 62rem;
+}
+/* Static SVG adaptation of Dillion Verma's Animated Beam (21st.dev/Magic UI).
+   Preserve its curved path and traveling highlight using native scroll progress. */
+.bridge-beam { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
+.beam-light { stroke-dashoffset: -420; }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .bridge-machines { view-timeline-name: --studio-passage; }
+    .beam-light { animation: copper-passage linear both; animation-timeline: --studio-passage; animation-range: entry 10% exit 90%; }
+    body:has([data-motion-toggle][aria-pressed="true"]) .beam-light { animation: none; }
+  }
+}
+@keyframes copper-passage { from { stroke-dashoffset: 58; } to { stroke-dashoffset: -940; } }
+.bridge-object { position: relative; overflow: clip; aspect-ratio: 1.65; }
+.studio-cut { max-width: 45rem; margin: .25rem auto 0; }
+.studio-cut summary {
+  width: fit-content; margin-inline: auto; padding: .65rem .8rem;
+  cursor: pointer; color: var(--ink); font: 550 .9rem/1.4 var(--sans);
+  text-decoration: underline; text-underline-offset: .25em;
+}
+.studio-cut figure { margin: 1rem 0; }
+.studio-cut video { display: block; width: 100%; height: auto; background: #242620; }
+.studio-cut figcaption { margin-top: .65rem; color: var(--muted); font-size: .85rem; }
+.program-footer { flex-wrap: wrap; gap: .8rem 2rem; }
+.footer-profiles { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.25rem; }
+.footer-profiles a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 550 .9rem/1.35 var(--sans); text-underline-offset: .24em; }
+.footer-profiles a:hover, .studio-cut summary:hover { color: var(--rust); }
+@media (max-width: 700px) {
+  .program-footer { align-items: flex-start; flex-direction: column; }
+  .bridge-machines { margin-inline: -.4rem; }
+  .footer-profiles { max-width: 28rem; }
+}
+.footer-patch { position: relative; width: 5.25rem; height: 4rem; overflow: hidden; }
+@media (max-width: 700px) {
+  .program-footer { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  .program-footer .footer-profiles, .program-footer [data-analytics-control] { grid-column: 1 / -1; justify-self: start; }
+}
+.studio-cut summary[data-slot="button"] {
+  display: flex; align-items: center; justify-content: center; gap: .6rem;
+  min-height: 44px; border: 1px solid var(--line); border-radius: .35rem;
+  background: var(--surface); padding-inline: 1.1rem; text-decoration: none;
+}
+.studio-cut summary[data-slot="button"]::before { content: "▶"; font-size: .73em; color: var(--rust); }
+.studio-cut[open] summary[data-slot="button"]::before { content: "▾"; }
+.studio-cut summary::-webkit-details-marker { display: none; }
+.studio-cut summary:focus-visible, .footer-profiles a:focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+/* Feather the photographed shadows and cut ribbon ends into the common paper. */
+.bridge-object { mask-image: linear-gradient(90deg, transparent, black 12%, black 86%, transparent); }

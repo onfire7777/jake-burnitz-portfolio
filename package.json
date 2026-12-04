@@ -4,14 +4,21 @@
   "type": "module",
   "scripts": {
     "build:spatial": "node artwork/web/build.mjs",
-    "build:analytics": "esbuild node_modules/posthog-js/dist/module.js --bundle --minify --format=esm --outfile=site/analytics/posthog-sdk.js"
+    "build:analytics": "esbuild node_modules/posthog-js/dist/module.js --bundle --minify --format=esm --outfile=site/analytics/posthog-sdk.js",
+    "build:studio": "tsx artwork/components/render-studio.tsx"
   },
   "dependencies": {
     "posthog-js": "^1.455.4",
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@radix-ui/react-slot": "^1.5.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "esbuild": "0.28.2",
-    "gltfpack": "1.3.0"
+    "gltfpack": "1.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15"
   }
 }

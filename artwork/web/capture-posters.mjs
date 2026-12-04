@@ -8,8 +8,8 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright-c
 const source = new URL(process.argv[2] || "http://localhost:8000/");
 const directory = fileURLToPath(new URL("../../site/assets/posters/", import.meta.url));
 const subjects = [
-  ["recorder", ".opening", 1200], ["spool", "#signal-voice", 1360],
-  ["plates", "#signal-memory", 1360], ["gate", "#signal-frame", 1360],
+  ["recorder", ".opening", 1200], ["spool", "#studio", 1360],
+  ["plates", "#studio", 1360], ["gate", "#studio", 1360],
   ["burnos", "#work", 800], ["mnemosyne", "#work", 800], ["mnemetric", "#work", 800],
   ["contact", "#videos", 1280], ["patch", "#links", 900],
 ];
