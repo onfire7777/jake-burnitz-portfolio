@@ -19,7 +19,7 @@ if (sleeve) {
       tab.setAttribute("aria-selected", String(i === index));
     });
     path.href = tabs[index].getAttribute("href");
-    path.firstChild.textContent = index === 0 ? "Explore software " : "Browse interviews ";
+    path.firstChild.textContent = index === 0 ? "Explore software " : "Watch videos ";
     transition?.cancel();
     const motionPaused = document.querySelector("[data-motion-toggle]")?.getAttribute("aria-pressed") === "true";
     if (animate && !media.matches && !motionPaused && jacket.animate) {

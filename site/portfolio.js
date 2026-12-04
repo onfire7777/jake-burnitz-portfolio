@@ -69,6 +69,7 @@ function setupSoundtrack() {
   const soundtrack = document.getElementById("soundtrack");
   const close = document.getElementById("close-soundtrack");
   const mount = document.getElementById("soundtrack-player");
+  const fold = document.getElementById("fold-soundtrack");
   const spotifyOrigin = "https://open.spotify.com";
   let frame;
   let playbackListeners;
@@ -168,8 +169,14 @@ function setupSoundtrack() {
     }, { signal });
   }
 
+  function setFolded(folded) {
+    soundtrack.classList.toggle("is-collapsed", folded);
+    fold.setAttribute("aria-expanded", String(!folded));
+  }
+
   function setOpen(open, moveFocus = true) {
     soundtrack.hidden = !open;
+    if (open) setFolded(false);
     trigger.setAttribute("aria-expanded", String(open));
     pendingLoad.abort();
     if (open && !frame) openPlayer();
@@ -183,6 +190,16 @@ function setupSoundtrack() {
   schedulePlayer();
   trigger.addEventListener("click", () => setOpen(soundtrack.hidden));
   close.addEventListener("click", () => setOpen(false));
+  fold.addEventListener("click", () => setFolded(fold.getAttribute("aria-expanded") === "true"));
+  // The open player overlaps a phone's first screen, and everything below the opening on any screen.
+  setFolded(matchMedia("(max-width: 760px)").matches);
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry], observer) => {
+      if (entry.isIntersecting) return;
+      observer.disconnect();
+      setFolded(true);
+    }).observe(document.querySelector(".opening"));
+  }
   soundtrack.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setOpen(false);
   });

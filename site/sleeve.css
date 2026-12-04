@@ -24,9 +24,9 @@
 }
 .sleeve-wordmark h1 {
   font: 650 clamp(6.3rem,10.8vw,10.85rem)/.72 var(--sans);
-  letter-spacing: -.09em; margin: clamp(1.3rem,2.7vw,2.8rem) 0 0 -.065em;
+  letter-spacing: -.04em; margin: clamp(1.3rem,2.7vw,2.8rem) 0 0 -.065em;
 }
-.sleeve-wordmark h1 em { display: inline-block; font: italic 400 1.11em/.88 var(--serif); letter-spacing: -.055em; margin: .05em 0 0 .055em; }
+.sleeve-wordmark h1 em { display: inline-block; font: italic 400 1.11em/.88 var(--serif); letter-spacing: -.04em; margin: .05em 0 0 .055em; }
 .sleeve-wordmark h1 em span { color: var(--sleeve-copper); }
 .sleeve-notes { grid-area: notes; align-self: start; padding-top: clamp(1.35rem,2.8vw,2.5rem); }
 .sleeve-intro { max-width: 37ch; font-size: clamp(1.02rem,1.3vw,1.22rem); line-height: 1.48; color: #42463c; }
@@ -136,3 +136,4 @@
   .sleeve-jacket .model-caption { flex-wrap: wrap; align-content: center; row-gap: .3rem; }
   .sleeve-wordmark h1 { margin-left: -.045em; }
 }
+@media (pointer: coarse) { .sleeve-github { min-height: 44px; } }

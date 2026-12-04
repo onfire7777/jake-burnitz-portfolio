@@ -5,25 +5,23 @@
   --program-rule: #b8a896;
   color: var(--program-ink);
 }
+.workbench { --program-rule: var(--line); }
+.workbench .program-heading { margin-bottom: clamp(1.5rem, 3.2vw, 3rem); }
 .film-program { padding-block: clamp(2.4rem, 6vw, 6.8rem); }
 .program-heading {
   display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
   align-items: end; gap: clamp(1.3rem, 5vw, 6rem);
 }
-.program-imprint, .program-meta, .program-film-time {
-  font: 400 .76rem/1.5 var(--mono); letter-spacing: .065em; text-transform: uppercase;
+.program-meta, .program-film-time {
+  font: 400 .76rem/1.5 var(--mono); letter-spacing: .02em;
 }
-.program-imprint, .program-meta { color: var(--program-mark); }
-.program-imprint span, .program-meta span { margin-inline: .22em; }
-.program-imprint { margin: 0 0 .7rem; }
+.program-meta { color: var(--program-mark); }
+.program-meta span { margin-inline: .22em; }
 .program-heading h2, .program-directory h2 {
-  margin: 0; font: 620 clamp(3.5rem, 6.9vw, 7.1rem)/.93 var(--sans); letter-spacing: -.078em;
-}
-.program-heading h2 em, .program-directory h2 em {
-  font-weight: 400; letter-spacing: -.055em;
+  margin: 0; font: 620 clamp(3.5rem, 6.9vw, 6rem)/.93 var(--sans); letter-spacing: -.04em;
 }
 .program-introduction { padding-bottom: .2rem; }
-.program-introduction > p, .program-demo-copy > p:not(.program-imprint), .program-directory .links-intro {
+.program-introduction > p, .program-demo-copy > p, .program-directory .links-intro {
   font-size: clamp(1rem, 1.2vw, 1.12rem); line-height: 1.5; max-width: 36ch;
 }
 .program-introduction .text-link, .program-demo-copy .text-link { margin-top: .75rem; }
@@ -41,7 +39,7 @@
 .program-feature figcaption { padding: 1rem 0 0; margin: 0; }
 .program-feature figcaption h3 {
   margin: .4rem 0 0; max-width: 27ch;
-  font: 600 clamp(1.75rem, 2.65vw, 3rem)/1.07 var(--sans); letter-spacing: -.055em;
+  font: 600 clamp(1.75rem, 2.65vw, 3rem)/1.07 var(--sans); letter-spacing: -.04em;
 }
 .program-play {
   position: absolute; bottom: .8rem; left: .8rem; display: grid; place-items: center;
@@ -81,10 +79,9 @@
   border: 0; border-block: 1px solid var(--program-rule);
 }
 .program-demo-copy h3 {
-  font: 580 clamp(1.9rem, 3.6vw, 4.1rem)/1.02 var(--sans); letter-spacing: -.065em; margin: 0;
+  font: 580 clamp(1.9rem, 3.6vw, 4.1rem)/1.02 var(--sans); letter-spacing: -.04em; margin: 0;
 }
-.program-demo-copy h3 em { font-weight: 400; }
-.program-demo-copy > p:not(.program-imprint) { margin: .8rem 0 0; color: var(--program-ink); }
+.program-demo-copy > p { margin: .8rem 0 0; color: var(--program-ink); }
 .program-demo-image { width: 100%; }
 .program-film-time {
   position: absolute; bottom: .8rem; right: .8rem; color: #fff8eb; background: #382824; padding: .16rem .45rem;
@@ -102,12 +99,12 @@
   min-height: 3.15rem; grid-template-columns: auto 1fr auto; border-color: var(--program-rule);
   padding: .72rem .45rem; align-items: center; gap: .85rem;
 }
-.program-directory .profile-link strong { color: var(--program-ink); font-size: clamp(1.1rem, 1.5vw, 1.4rem); letter-spacing: -.045em; }
-.program-directory .profile-link small { color: #65534a; font: 400 .72rem/1.4 var(--mono); }
+.program-directory .profile-link strong { color: var(--program-ink); font-size: clamp(1.1rem, 1.5vw, 1.4rem); letter-spacing: -.04em; }
+.program-directory .profile-link small { color: #65534a; font: 400 .75rem/1.4 var(--mono); }
 .program-directory .profile-link > span:last-child { color: var(--program-mark); }
 .program-footer { padding-top: clamp(1.1rem, 2vw, 2.25rem); padding-bottom: clamp(1.15rem, 3vw, 3rem); border-top-color: var(--program-rule); }
 .program-footer .program-signature { display: flex; align-items: center; gap: .75rem; }
-.program-footer .program-signature span { font: 620 clamp(1.35rem, 2.15vw, 2.5rem)/1 var(--sans); letter-spacing: -.065em; }
+.program-footer .program-signature span { font: 620 clamp(1.35rem, 2.15vw, 2.5rem)/1 var(--sans); letter-spacing: -.04em; }
 .program-footer .text-link { font-size: .82rem; }
 @media (max-width: 790px) {
   .program-heading { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
@@ -120,7 +117,6 @@
     display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
     grid-template-areas: "imprint art" "heading art" "intro art"; align-content: center; row-gap: .22rem;
   }
-  .program-directory .links-heading .program-imprint { grid-area: imprint; align-self: end; margin: 0 0 .3rem; }
   .program-directory h2 { grid-area: heading; }
   .program-directory .links-intro { grid-area: intro; align-self: start; }
   .program-directory .patch-art { grid-area: art; width: 100%; margin: 0; align-self: center; }

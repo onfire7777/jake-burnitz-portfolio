@@ -31,7 +31,6 @@ main#main > section::before {
 .model-art .turn-frame { mask-image: radial-gradient(ellipse 77% 73% at center, black 49%, transparent 87%); }
 .view-corner { display: none; }
 .model-caption { background: transparent; border: 0; border-top: 1px solid var(--line); padding: .45rem 0; }
-.model-caption strong, .project .eyebrow, .hero-label, .signal-intro .eyebrow { letter-spacing: .065em; }
 .model-caption strong { font: .72rem/1.4 var(--mono); text-transform: uppercase; }
 .signal-section { padding-block: var(--section-space) 0; }
 .signal-pin { --signal-line: var(--line); }
@@ -43,7 +42,6 @@ main#main > section::before {
 }
 .signal-shot.screening { background: transparent; }
 .signal-shot video { background: #242620; }
-.signal-intro .eyebrow { color: var(--rust); }
 .signal-trace { opacity: .85; }
 .workbench, .cinema, .patch-room { padding-block: var(--section-space); }
 .workbench .section-heading, .cinema .section-heading { margin-bottom: clamp(1.25rem, 2.6vw, 2.5rem); }
