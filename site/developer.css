@@ -837,10 +837,11 @@ summary:focus-visible {
 }
 
 .study .proof-caption {
-  position: static;
+  position: relative;
+  z-index: 1;
   display: block;
   text-align: right;
-  margin-top: -15px;
+  margin-top: 0;
 }
 .saved-source summary {
   list-style: none;
@@ -884,9 +885,6 @@ summary:focus-visible {
   object-fit: contain;
 }
 @media (max-width: 640px) {
-  .study .proof-caption {
-    margin-top: -9px;
-  }
   .proof-result {
     padding: 9px 0 9px 11px;
   }
