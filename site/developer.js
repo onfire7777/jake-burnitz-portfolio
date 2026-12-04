@@ -6,13 +6,8 @@ if (context) {
   poster.hidden = true;
 }
 const prefersStill = matchMedia("(prefers-reduced-motion:reduce)");
-const layers = document.querySelector(".layers");
-const note = document.querySelector("#source-note");
-let open = false,
-  expansion = 0,
-  inView = true,
-  frameId = 0,
-  previousTime = 0;
+let inView = true;
+let frameId = 0;
 const materials = [
   {
     top: "#446f59",
@@ -68,7 +63,7 @@ function render() {
         -0.5,
         Math.min(0.5, 1 - box.bottom / Math.max(innerHeight, 1) - 0.38),
       );
-  const yaw = 0.4 + 0.19 * progression + 0.035 * expansion;
+  const yaw = 0.4 + 0.19 * progression;
   const elevation = 0.68 + 0.04 * progression;
   const cosY = Math.cos(yaw),
     sinY = Math.sin(yaw),
@@ -76,7 +71,7 @@ function render() {
     sinE = Math.sin(elevation);
   const scale = Math.min(width / 320, height / 223);
   const centerX = width * 0.5,
-    centerY = height * (0.605 + 0.02 * expansion);
+    centerY = height * 0.605;
   function project(x, y, z) {
     return [
       centerX + scale * (x * cosY - z * sinY),
@@ -146,9 +141,9 @@ function render() {
   );
   context.restore();
   materials.forEach((mat, index) => {
-    const y = [-7, 13, 35][index] + expansion * [0, 9, 23][index],
+    const y = [-7, 13, 35][index],
       thick = [13, 4, 9][index],
-      shift = [4, 0, -3][index] + expansion * [0, -8, -18][index];
+      shift = [4, 0, -3][index];
     const pos = (p, level) => project(p[0] + shift, level, p[1]);
     const lower = points.map((p) => pos(p, y - thick)),
       upper = points.map((p) => pos(p, y));
@@ -194,40 +189,21 @@ function render() {
         type("RECALL", 56, -46, 8, "#385745", "Mono");
         rule(-85, -37, 167, "#8aa68e");
         type("Aurora", -87, 14, 38, "#244b37", "Studio", "580");
-        type("$600 workshop budget", -84, 39, 10, "#30553e", "Studio", "500");
+        type("Fictional workshop", -84, 39, 10, "#30553e", "Studio", "500");
         rule(42, 25, 37, "#6e8f74");
         type("22be97ee", 42, 38, 7, "#486b51", "Mono");
       }
     });
   });
 }
-function tick(now) {
-  const aim = open ? 1 : 0,
-    elapsed = previousTime ? Math.min(60, now - previousTime) : 16;
-  previousTime = now;
-  expansion = prefersStill.matches
-    ? aim
-    : expansion + (aim - expansion) * (1 - Math.exp(-elapsed / 55));
-  if (Math.abs(expansion - aim) < 0.002) expansion = aim;
-  render();
-  frameId = 0;
-  if (expansion !== aim && inView) requestDraw();
-}
+// The small masthead specimen follows native scroll and rests between updates.
 function requestDraw() {
-  if (!frameId) frameId = requestAnimationFrame(tick);
+  if (frameId || !inView) return;
+  frameId = requestAnimationFrame(() => {
+    frameId = 0;
+    render();
+  });
 }
-layers.hidden = false;
-layers.addEventListener("click", () => {
-  open = !open;
-  layers.setAttribute("aria-expanded", String(open));
-  layers.querySelector("span").textContent = open
-    ? "Reassemble"
-    : "Inspect layers";
-  layers.querySelector("b").textContent = open ? "−" : "+";
-  note.hidden = !open;
-  previousTime = 0;
-  requestDraw();
-});
 new ResizeObserver(requestDraw).observe(canvas);
 new IntersectionObserver((entries) => {
   inView = entries[0].isIntersecting;
@@ -243,6 +219,18 @@ addEventListener(
 prefersStill.addEventListener("change", requestDraw);
 document.fonts.ready.then(requestDraw);
 render();
+
+const memoryLink = document.querySelector(".art-link");
+const savedSource = document.querySelector(".saved-source");
+function openLinkedMemoryTest() {
+  if (location.hash === "#memory-test") savedSource.open = true;
+}
+memoryLink.addEventListener("click", (event) => {
+  if (!event.altKey && !event.metaKey && !event.ctrlKey && !event.shiftKey)
+    savedSource.open = true;
+});
+openLinkedMemoryTest();
+window.addEventListener("hashchange", openLinkedMemoryTest);
 
 function openLegacyVideoLink() {
   if (location.hash === "#videos" || location.hash === "#studio") {
@@ -261,9 +249,17 @@ function enableVideoPlayback() {
   const mount = dialog.querySelector("#video-player");
   const source = dialog.querySelector("#video-source");
   let opener;
-  document.querySelector(".film-list").addEventListener("click", event => {
+  document.querySelector(".film-list").addEventListener("click", (event) => {
     const link = event.target.closest("a[data-video]");
-    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (
+      !link ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    )
+      return;
     const id = new URL(link.href).searchParams.get("v");
     if (!id) return;
     event.preventDefault();
@@ -272,7 +268,10 @@ function enableVideoPlayback() {
     source.href = link.href;
     const frame = document.createElement("iframe");
     frame.title = title.textContent;
-    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&playsinline=1";
+    frame.src =
+      "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(id) +
+      "?autoplay=1&playsinline=1";
     frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     mount.replaceChildren(frame);

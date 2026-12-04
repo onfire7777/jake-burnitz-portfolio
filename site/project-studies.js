@@ -140,16 +140,27 @@ for (const figure of document.querySelectorAll("[data-project-study]")) {
   };
   states.set(stage, state);
   observer.observe(stage);
-  const button = figure.querySelector("[data-study-control]");
-  if (!button) continue;
-  button.hidden = false;
-  button.addEventListener("click", () => {
-    state.pressed = !state.pressed;
+  const control = figure.querySelector("[data-study-control]");
+  if (!control) continue;
+  const disclosure = control.closest("details");
+  const setPose = (pressed) => {
+    state.pressed = pressed;
     state.buttonMoving = true;
-    button.setAttribute("aria-pressed", String(state.pressed));
     fallback(state);
     requestDraw();
-  });
+  };
+  if (disclosure) {
+    // A native disclosure exposes the source even without a GPU or JavaScript.
+    if (disclosure.open) setPose(true);
+    disclosure.addEventListener("toggle", () => setPose(disclosure.open));
+  } else {
+    control.hidden = false;
+    control.addEventListener("click", () => {
+      const pressed = !state.pressed;
+      control.setAttribute("aria-pressed", String(pressed));
+      setPose(pressed);
+    });
+  }
 }
 function updatePreference() {
   if (still()) releaseCanvas();

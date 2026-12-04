@@ -40,12 +40,20 @@ if (production && control) {
     if (event.key === preference) setEnabled(event.newValue !== '1');
   });
   document.addEventListener('click', event => {
-    const el = event.target.closest?.('a,button');
+    const el = event.target.closest?.('a,button,summary[data-study-control]');
     if (!el) return;
     const section = el.closest('section[id],footer[id]')?.id || 'opening';
     if (el.matches('[data-video], [data-film][href*="watch?"]')) {
       track('portfolio_video_select', { video_id: new URL(el.href).searchParams.get('v'), section });
-    } else if (el.matches('.layers')) {
+    } else if (el.matches('[data-study-control]')) {
+      const project = el.closest('[data-project-study]')?.dataset.projectStudy;
+      const disclosure = el.closest('details');
+      const opening = disclosure ? !disclosure.open : el.getAttribute('aria-pressed') !== 'true';
+      track('portfolio_study_select', { project, section, opening });
+      if (project === 'memory' && opening) {
+        track('portfolio_source_select', { project: 'Mnemosyne', section });
+      }
+    } else if (el.matches('a[href="#memory-test"]')) {
       track('portfolio_source_select', { project: 'Mnemosyne', section });
     } else if (el.matches('.sound-toggle')) {
       track('portfolio_soundtrack_select', {});

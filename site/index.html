@@ -59,51 +59,25 @@
           <div class="nameplate">
             <h1 id="name"><span>Jake</span> <span>Burnitz</span></h1>
             <figure class="art">
-              <div class="specimen">
-                <img
-                  src="assets/developer/mnemosyne-study.webp"
-                  alt="Layers of the fictional Aurora workshop memory test."
-                  class="model-poster"
-                  width="700"
-                  height="400"
-                /><canvas
-                  hidden
-                  id="memory-model"
-                  width="700"
-                  height="400"
-                  role="img"
-                  aria-label="3D memory specimen. Mnemosyne recovered a fictional workshop’s $600 budget after a server restart."
-                  >Fictional Aurora workshop. The recovered budget was $600.</canvas
-                >
-              </div>
-              <figcaption>
-                <span class="caption-type">Fictional workshop memory</span
-                ><button
-                  hidden
-                  class="layers"
-                  type="button"
-                  aria-expanded="false"
-                  aria-controls="source-note"
-                >
-                  <b aria-hidden="true">+</b> <span>Inspect layers</span></button
-                ><noscript
-                  ><a
-                    class="layers"
-                    href="https://github.com/onfire7777/Burnos/blob/main/docs/hackathon/memory-evidence.json"
-                    >Inspect the record ↗</a
-                  ></noscript
-                >
-              </figcaption>
+              <a class="art-link" href="#memory-test"
+                ><span class="specimen" aria-hidden="true"
+                  ><img
+                    src="assets/developer/mnemosyne-study.webp"
+                    alt=""
+                    class="model-poster"
+                    width="700"
+                    height="400" /><canvas
+                    hidden
+                    id="memory-model"
+                    width="700"
+                    height="400"
+                  ></canvas></span
+                ><span class="caption-type"
+                  >Mnemosyne memory test <span aria-hidden="true">↘</span></span
+                ></a
+              >
             </figure>
           </div>
-          <p id="source-note" class="art-note" hidden>
-            After the server restarted, Mnemosyne recovered the original source and
-            its $600 Aurora workshop budget.
-            <a
-              href="https://github.com/onfire7777/Burnos/blob/main/docs/hackathon/memory-evidence.json"
-              >Inspect the fictional test fixture ↗</a
-            >
-          </p>
           <div class="byline">
             <p class="intro">
               I build voice assistants, memory systems, and tools that help AI agents
@@ -125,8 +99,8 @@
                 <p class="kicker">Voice <span aria-hidden="true">/</span> C++</p>
                 <h3 id="project-voice">BurnOS</h3>
                 <p class="project-copy">
-                  A Windows voice assistant that turns spoken notes into research and
-                  follow-up work. Mnemosyne keeps the conversation in context.
+                  Speak a task on Windows. BurnOS can research it and turn the
+                  findings into a brief or meeting agenda.
                 </p>
                 <div class="picture-links">
                   <a href="https://burnos.app/"
@@ -158,7 +132,7 @@
                     aria-pressed="false"
                     hidden
                   >
-                    Pulse the signal
+                    Animate a voice signal
                   </button>
                 </figcaption>
               </figure>
@@ -168,14 +142,14 @@
                 <p class="kicker">Memory <span aria-hidden="true">/</span> Python</p>
                 <h3 id="project-memory">Mnemosyne</h3>
                 <p class="project-copy">
-                  Local-first memory for AI agents. Each recalled answer carries its
-                  source, and corrections stay in its history.
+                  Local memory for AI agents. It returns the source behind a recalled
+                  fact and keeps a history of corrections.
                 </p>
                 <div class="picture-links">
                   <a href="https://github.com/onfire7777/Mnemosyne"
                     >View repository <span aria-hidden="true">↗</span></a
                   ><a href="https://mnemetric.burnos.app/"
-                    >Memory benchmark <span aria-hidden="true">↗</span></a
+                    >Mnemetric benchmarks <span aria-hidden="true">↗</span></a
                   >
                 </div>
               </div>
@@ -193,16 +167,33 @@
                     loading="lazy"
                     decoding="async"
                   />
+                  <noscript
+                    ><img
+                      class="static-open-pose"
+                      src="assets/developer/study-memory-open.webp"
+                      width="1120"
+                      height="720"
+                      alt=""
+                      loading="lazy"
+                  /></noscript>
                 </div>
-                <figcaption>
-                  <button
-                    type="button"
-                    data-study-control
-                    aria-pressed="false"
-                    hidden
-                  >
-                    Reveal source card
-                  </button>
+                <figcaption class="proof-caption">
+                  <details class="saved-source">
+                    <summary data-study-control aria-controls="memory-test">
+                      Reveal saved source
+                    </summary>
+                    <div id="memory-test" class="proof-result">
+                      <p>
+                        After the server restarted, Mnemosyne recovered the original
+                        record for the fictional Aurora workshop. The saved budget was
+                        <strong>$600</strong>.
+                      </p>
+                      <a
+                        href="https://github.com/onfire7777/Burnos/blob/main/docs/hackathon/memory-evidence.json"
+                        >Inspect the original test record ↗</a
+                      >
+                    </div>
+                  </details>
                 </figcaption>
               </figure>
             </article>
@@ -213,8 +204,8 @@
                 </p>
                 <h3 id="project-skills">Universal AI <span>Skills Library</span></h3>
                 <p class="project-copy">
-                  A shared library that finds the right skill for a request and loads
-                  its bundle into Codex, Claude, Cursor, and other agents.
+                  Matches a task to reusable instructions and loads them into Codex,
+                  Claude Code, or Cursor.
                 </p>
                 <div class="picture-links">
                   <a href="https://github.com/onfire7777/universal-ai-skills-library"
@@ -244,7 +235,7 @@
                     aria-pressed="false"
                     hidden
                   >
-                    Switch the route
+                    Trace a skill route
                   </button>
                 </figcaption>
               </figure>
@@ -253,7 +244,7 @@
         </section>
       </main>
       <footer class="footer" id="links">
-        <strong>Jake Burnitz</strong>
+
         <div class="footer-content">
           <div class="profile-controls">
             <a href="https://github.com/onfire7777/jake-burnitz-portfolio"
