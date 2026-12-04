@@ -77,7 +77,12 @@ function draw(now) {
   }
   if (!chosen || !box.width || !box.height) return;
   const scroll = clamp((innerHeight - box.top) / (innerHeight + box.height));
-  const target = chosen.pressed ? 1 : 0.06 + scroll * 0.56;
+  // The object runs most of its action while the stage crosses the middle of
+  // the viewport, so the movement is plain to see. The control completes it.
+  const travel = clamp((scroll - 0.2) / 0.5);
+  const target = chosen.pressed
+    ? 1
+    : 0.04 + travel * travel * (3 - 2 * travel) * 0.84;
   if (active !== chosen) {
     releaseCanvas();
     active = chosen;
@@ -100,7 +105,7 @@ function draw(now) {
   chosen.lean = leaning
     ? chosen.lean + leanGap * (1 - Math.exp(-Math.min(65, now - lastDraw) / 110))
     : chosen.leanTarget;
-  const turn = (scroll - 0.5) * 0.19 + chosen.lean;
+  const turn = (scroll - 0.5) * 0.3 + chosen.lean;
   const dpr = Math.min(devicePixelRatio || 1, 1.5, 1152 / box.width);
   const w = Math.round(box.width * dpr),
     h = Math.round(box.height * dpr);
