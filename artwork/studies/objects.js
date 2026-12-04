@@ -315,12 +315,13 @@ function memory() {
     ctx.moveTo(14, 68);
     ctx.lineTo(w - 12, 68);
     ctx.stroke();
-    ctx.font = "42px Georgia";
-    ctx.fillText("Aurora workshop", 14, 133);
-    ctx.font = "29px monospace";
-    ctx.fillText("Budget: 600 dollars", 14, 194);
-    ctx.font = "20px monospace";
-    ctx.fillText("Source record 22be97ee", 14, h - 24);
+    ctx.font = "bold 26px monospace";
+    ctx.fillText("JAKE BURNITZ PORTFOLIO", 14, 128);
+    ctx.font = "50px Georgia";
+    ctx.fillText("Keep portfolio sections still", 14, 219);
+    ctx.fillText("during native scrolling", 14, 283);
+    ctx.font = "25px monospace";
+    ctx.fillText("Commit 75fac24", 14, h - 30);
   });
   const leaves = [];
   for (let i = 0; i < 3; i++) {
@@ -354,12 +355,12 @@ function memory() {
         ctx.fillStyle = "#315b4a";
         ctx.font = "24px monospace";
         ctx.fillText("MNEMOSYNE  /  RECALL", 12, 46);
-        ctx.font = "144px Georgia";
-        ctx.fillText("$600", 6, 237);
-        ctx.font = "32px Georgia";
-        ctx.fillText("Aurora workshop budget", 12, 300);
-        ctx.font = "21px monospace";
-        ctx.fillText("Fictional workshop", 13, h - 30);
+        ctx.font = "118px Georgia";
+        ctx.fillText("Scroll fix", 7, 231);
+        ctx.font = "39px Georgia";
+        ctx.fillText("Section-entry animation removed", 12, 308);
+        ctx.font = "25px monospace";
+        ctx.fillText("Portfolio commit 75fac24", 13, h - 32);
       });
     leaves.push(pivot);
   }

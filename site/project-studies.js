@@ -16,7 +16,7 @@ function still() {
 }
 function fallback(state) {
   const variant = state.pressed ? "-open" : "";
-  const source = `assets/developer/study-${state.name}${variant}.webp`;
+  const source = `assets/developer/study-${state.name}${variant}.webp${state.posterVersion}`;
   if (state.image.getAttribute("src") !== source) state.image.src = source;
 }
 function releaseCanvas() {
@@ -133,6 +133,7 @@ for (const figure of document.querySelectorAll("[data-project-study]")) {
   const state = {
     stage,
     image,
+    posterVersion: new URL(image.src).search,
     name: figure.dataset.projectStudy,
     pressed: false,
     phase: 0.15,

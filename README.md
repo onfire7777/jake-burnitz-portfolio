@@ -1,6 +1,6 @@
 # Jake Burnitz Portfolio
 
-The source for [jakeburnitz.me](https://jakeburnitz.me/), Jake Burnitz’s software developer portfolio. The homepage features BurnOS, Mnemosyne, and the Universal AI Skills Library through three interactive 3D studies. His nameplate links to the Aurora memory test presented with Mnemosyne. His films and channels sit in the footer.
+The source for [jakeburnitz.me](https://jakeburnitz.me/), Jake Burnitz’s software developer portfolio. The homepage features BurnOS, Mnemosyne, and the Universal AI Skills Library through three interactive 3D studies. The Mnemosyne study recalls a change to scrolling on an earlier version of the portfolio and links to [the original commit](https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69). His films and channels sit in the footer.
 
 ## Preview locally
 

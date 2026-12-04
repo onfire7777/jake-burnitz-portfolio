@@ -188,10 +188,10 @@ function render() {
         type("MNEMOSYNE", -85, -46, 8, "#385745", "Mono");
         type("RECALL", 56, -46, 8, "#385745", "Mono");
         rule(-85, -37, 167, "#8aa68e");
-        type("Aurora", -87, 14, 38, "#244b37", "Studio", "580");
-        type("Fictional workshop", -84, 39, 10, "#30553e", "Studio", "500");
+        type("Scroll fix", -87, 14, 35, "#244b37", "Studio", "580");
+        type("Portfolio commit", -84, 39, 10, "#30553e", "Studio", "500");
         rule(42, 25, 37, "#6e8f74");
-        type("22be97ee", 42, 38, 7, "#486b51", "Mono");
+        type("75fac24", 42, 38, 7, "#486b51", "Mono");
       }
     });
   });
