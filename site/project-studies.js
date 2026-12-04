@@ -1,6 +1,7 @@
 // Posters and the WebGL view share the same physical models and camera. One
 // canvas moves between studies; only the visible, changing pose costs a frame.
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 const states = new Map();
 const visible = new Set();
 const clamp = (value) => Math.max(0, Math.min(1, value));
@@ -77,7 +78,6 @@ function draw(now) {
   if (!chosen || !box.width || !box.height) return;
   const scroll = clamp((innerHeight - box.top) / (innerHeight + box.height));
   const target = chosen.pressed ? 1 : 0.06 + scroll * 0.56;
-  const turn = (scroll - 0.5) * 0.19;
   if (active !== chosen) {
     releaseCanvas();
     active = chosen;
@@ -93,6 +93,14 @@ function draw(now) {
       (1 - Math.exp(-Math.min(65, now - lastDraw) / 72));
     if (Math.abs(chosen.phase - target) < 0.004) chosen.buttonMoving = false;
   } else chosen.phase = target;
+  // A fine pointer over the stage turns the object a few degrees toward it,
+  // with the same damping, and the loop stops once the lean has settled.
+  const leanGap = chosen.leanTarget - chosen.lean;
+  const leaning = Math.abs(leanGap) > 0.001;
+  chosen.lean = leaning
+    ? chosen.lean + leanGap * (1 - Math.exp(-Math.min(65, now - lastDraw) / 110))
+    : chosen.leanTarget;
+  const turn = (scroll - 0.5) * 0.19 + chosen.lean;
   const dpr = Math.min(devicePixelRatio || 1, 1.5, 1152 / box.width);
   const w = Math.round(box.width * dpr),
     h = Math.round(box.height * dpr);
@@ -115,7 +123,7 @@ function draw(now) {
       return;
     }
   }
-  if (chosen.buttonMoving) requestDraw();
+  if (chosen.buttonMoving || leaning) requestDraw();
 }
 const observer = new IntersectionObserver((entries) => {
   for (const entry of entries) {
@@ -138,9 +146,21 @@ for (const figure of document.querySelectorAll("[data-project-study]")) {
     pressed: false,
     phase: 0.15,
     buttonMoving: false,
+    lean: 0,
+    leanTarget: 0,
   };
   states.set(stage, state);
   observer.observe(stage);
+  stage.addEventListener("pointermove", (event) => {
+    if (!finePointer.matches) return;
+    const box = stage.getBoundingClientRect();
+    state.leanTarget = ((event.clientX - box.left) / box.width - 0.5) * 0.16;
+    requestDraw();
+  });
+  stage.addEventListener("pointerleave", () => {
+    state.leanTarget = 0;
+    requestDraw();
+  });
   const control = figure.querySelector("[data-study-control]");
   if (!control) continue;
   const disclosure = control.closest("details");
