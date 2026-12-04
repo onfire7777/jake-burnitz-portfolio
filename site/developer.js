@@ -1,0 +1,286 @@
+const canvas = document.getElementById("memory-model");
+const context = canvas.getContext("2d");
+const poster = document.querySelector(".model-poster");
+if (context) {
+  canvas.hidden = false;
+  poster.hidden = true;
+}
+const prefersStill = matchMedia("(prefers-reduced-motion:reduce)");
+const layers = document.querySelector(".layers");
+const note = document.querySelector("#source-note");
+let open = false,
+  expansion = 0,
+  inView = true,
+  frameId = 0,
+  previousTime = 0;
+const materials = [
+  {
+    top: "#446f59",
+    side: "#31563f",
+    end: "#153e32",
+    light: "#a4b9a3",
+    type: "base",
+  },
+  {
+    top: "#fcf8e9",
+    side: "#adaf96",
+    end: "#b9b49e",
+    light: "#fffff9",
+    type: "source",
+  },
+  {
+    top: "#bbd6bf",
+    side: "#68927f",
+    end: "#54816a",
+    light: "#e6efdb",
+    type: "result",
+  },
+];
+const points = [
+  [-105, -78],
+  [103, -78],
+  [110, -71],
+  [110, 68],
+  [101, 77],
+  [-104, 77],
+  [-110, 71],
+  [-110, -72],
+];
+function render() {
+  if (!context) return;
+  const box = canvas.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  const ratio = Math.min(devicePixelRatio || 1, 2),
+    width = box.width,
+    height = box.height;
+  if (
+    canvas.width !== Math.round(width * ratio) ||
+    canvas.height !== Math.round(height * ratio)
+  ) {
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+  }
+  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.clearRect(0, 0, width, height);
+  const progression = prefersStill.matches
+    ? 0
+    : Math.max(
+        -0.5,
+        Math.min(0.5, 1 - box.bottom / Math.max(innerHeight, 1) - 0.38),
+      );
+  const yaw = 0.4 + 0.19 * progression + 0.035 * expansion;
+  const elevation = 0.68 + 0.04 * progression;
+  const cosY = Math.cos(yaw),
+    sinY = Math.sin(yaw),
+    cosE = Math.cos(elevation),
+    sinE = Math.sin(elevation);
+  const scale = Math.min(width / 320, height / 223);
+  const centerX = width * 0.5,
+    centerY = height * (0.605 + 0.02 * expansion);
+  function project(x, y, z) {
+    return [
+      centerX + scale * (x * cosY - z * sinY),
+      centerY + scale * ((x * sinY + z * cosY) * sinE - y * cosE),
+    ];
+  }
+  function polygon(coords, fill, stroke) {
+    context.beginPath();
+    coords.forEach((p, i) => {
+      if (i) context.lineTo(p[0], p[1]);
+      else context.moveTo(p[0], p[1]);
+    });
+    context.closePath();
+    context.fillStyle = fill;
+    context.fill();
+    if (stroke) {
+      context.strokeStyle = stroke;
+      context.lineWidth = Math.max(0.65, scale * 0.4);
+      context.stroke();
+    }
+  }
+  function plane(x, y, z, draw) {
+    const o = project(x, y, z),
+      h = project(x + 1, y, z),
+      d = project(x, y, z + 1);
+    context.save();
+    context.transform(
+      h[0] - o[0],
+      h[1] - o[1],
+      d[0] - o[0],
+      d[1] - o[1],
+      o[0],
+      o[1],
+    );
+    draw();
+    context.restore();
+  }
+  function type(text, x, z, size, color, face, weight = "400") {
+    context.fillStyle = color;
+    context.font = weight + " " + size + "px " + face;
+    context.fillText(text, x, z);
+  }
+  function rule(x, z, w, color) {
+    context.fillStyle = color;
+    context.fillRect(x, z, w, 0.8);
+  }
+  const shadow = context.createRadialGradient(
+    centerX + scale * 6,
+    0,
+    1,
+    centerX + scale * 6,
+    0,
+    scale * 132,
+  );
+  shadow.addColorStop(0, "rgba(48,76,46,.26)");
+  shadow.addColorStop(0.65, "rgba(64,78,47,.14)");
+  shadow.addColorStop(1, "rgba(64,78,47,0)");
+  context.save();
+  context.translate(0, centerY + scale * 52);
+  context.scale(1, 0.25);
+  context.fillStyle = shadow;
+  context.fillRect(
+    centerX - scale * 160,
+    -scale * 170,
+    scale * 320,
+    scale * 340,
+  );
+  context.restore();
+  materials.forEach((mat, index) => {
+    const y = [-7, 13, 35][index] + expansion * [0, 9, 23][index],
+      thick = [13, 4, 9][index],
+      shift = [4, 0, -3][index] + expansion * [0, -8, -18][index];
+    const pos = (p, level) => project(p[0] + shift, level, p[1]);
+    const lower = points.map((p) => pos(p, y - thick)),
+      upper = points.map((p) => pos(p, y));
+    const faces = points
+      .map((p, i) => {
+        const ni = (i + 1) % points.length,
+          q = points[ni];
+        return { i, ni, depth: (p[0] + q[0]) * sinY + (p[1] + q[1]) * cosY };
+      })
+      .sort((a, b) => a.depth - b.depth);
+    faces.forEach(({ i, ni }) =>
+      polygon(
+        [lower[i], lower[ni], upper[ni], upper[i]],
+        i === 4 ? mat.side : mat.end,
+      ),
+    );
+    const grad = context.createLinearGradient(
+      upper[0][0],
+      upper[0][1],
+      upper[4][0],
+      upper[4][1],
+    );
+    grad.addColorStop(0, mat.light);
+    grad.addColorStop(0.22, mat.top);
+    grad.addColorStop(1, mat.top);
+    polygon(upper, grad, mat.light);
+    plane(shift, y + 0.02, 0, () => {
+      if (mat.type === "base") {
+        type("LOCAL MEMORY", -96, 53, 8, "#e8eddb", "Mono");
+        rule(-94, 57, 68, "#abc7ac");
+      }
+      if (mat.type === "source") {
+        type("SOURCE EVIDENCE", -97, 59, 8, "#57664f", "Mono");
+        [0, 1, 2, 3, 4, 5, 6].forEach((i) =>
+          rule(-94, -48 + i * 10, 89 - i * 5, "#b9b5a3"),
+        );
+      }
+      if (mat.type === "result") {
+        context.strokeStyle = "#7f9e88";
+        context.lineWidth = 0.8;
+        context.strokeRect(-96, -64, 190, 126);
+        type("MNEMOSYNE", -85, -46, 8, "#385745", "Mono");
+        type("RECALL", 56, -46, 8, "#385745", "Mono");
+        rule(-85, -37, 167, "#8aa68e");
+        type("Aurora", -87, 14, 38, "#244b37", "Studio", "580");
+        type("$600 workshop budget", -84, 39, 10, "#30553e", "Studio", "500");
+        rule(42, 25, 37, "#6e8f74");
+        type("22be97ee", 42, 38, 7, "#486b51", "Mono");
+      }
+    });
+  });
+}
+function tick(now) {
+  const aim = open ? 1 : 0,
+    elapsed = previousTime ? Math.min(60, now - previousTime) : 16;
+  previousTime = now;
+  expansion = prefersStill.matches
+    ? aim
+    : expansion + (aim - expansion) * (1 - Math.exp(-elapsed / 55));
+  if (Math.abs(expansion - aim) < 0.002) expansion = aim;
+  render();
+  frameId = 0;
+  if (expansion !== aim && inView) requestDraw();
+}
+function requestDraw() {
+  if (!frameId) frameId = requestAnimationFrame(tick);
+}
+layers.hidden = false;
+layers.addEventListener("click", () => {
+  open = !open;
+  layers.setAttribute("aria-expanded", String(open));
+  layers.querySelector("span").textContent = open
+    ? "Reassemble"
+    : "Inspect layers";
+  layers.querySelector("b").textContent = open ? "−" : "+";
+  note.hidden = !open;
+  previousTime = 0;
+  requestDraw();
+});
+new ResizeObserver(requestDraw).observe(canvas);
+new IntersectionObserver((entries) => {
+  inView = entries[0].isIntersecting;
+  if (inView) requestDraw();
+}).observe(canvas);
+addEventListener(
+  "scroll",
+  () => {
+    if (inView && !prefersStill.matches) requestDraw();
+  },
+  { passive: true },
+);
+prefersStill.addEventListener("change", requestDraw);
+document.fonts.ready.then(requestDraw);
+render();
+
+function openLegacyVideoLink() {
+  if (location.hash === "#videos" || location.hash === "#studio") {
+    document.querySelector(".film-list").open = true;
+    const target = document.querySelector(location.hash);
+    requestAnimationFrame(() => target.scrollIntoView({ block: "nearest" }));
+  }
+}
+openLegacyVideoLink();
+window.addEventListener("hashchange", openLegacyVideoLink);
+
+function enableVideoPlayback() {
+  const dialog = document.getElementById("video-dialog");
+  if (!dialog || typeof dialog.showModal !== "function") return;
+  const title = dialog.querySelector("#video-title");
+  const mount = dialog.querySelector("#video-player");
+  const source = dialog.querySelector("#video-source");
+  let opener;
+  document.querySelector(".film-list").addEventListener("click", event => {
+    const link = event.target.closest("a[data-video]");
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const id = new URL(link.href).searchParams.get("v");
+    if (!id) return;
+    event.preventDefault();
+    opener = link;
+    title.textContent = link.textContent.replace(/\s*↗\s*$/, "").trim();
+    source.href = link.href;
+    const frame = document.createElement("iframe");
+    frame.title = title.textContent;
+    frame.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(id) + "?autoplay=1&playsinline=1";
+    frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    mount.replaceChildren(frame);
+    dialog.showModal();
+  });
+  dialog.addEventListener("close", () => {
+    mount.replaceChildren();
+    opener?.focus({ preventScroll: true });
+  });
+}
+enableVideoPlayback();

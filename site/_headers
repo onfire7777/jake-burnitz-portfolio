@@ -1,5 +1,5 @@
 /
-  Link: </assets/instrument-sans.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </assets/instrument-serif-italic.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+  Link: </assets/instrument-sans.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </assets/instrument-serif.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
 
 /*
   X-Content-Type-Options: nosniff
@@ -11,4 +11,7 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
 /assets/engine/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/assets/developer/study-engine.js
   Cache-Control: public, max-age=0, must-revalidate

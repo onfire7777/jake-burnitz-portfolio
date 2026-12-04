@@ -42,12 +42,12 @@ if (production && control) {
   document.addEventListener('click', event => {
     const el = event.target.closest?.('a,button');
     if (!el) return;
-    const section = el.closest('section')?.id || 'opening';
-    if (el.matches('[data-video]')) {
+    const section = el.closest('section[id],footer[id]')?.id || 'opening';
+    if (el.matches('[data-video], [data-film][href*="watch?"]')) {
       track('portfolio_video_select', { video_id: new URL(el.href).searchParams.get('v'), section });
-    } else if (el.matches('[data-side]')) {
-      track('portfolio_side_select', { side: el.dataset.side });
-    } else if (el.matches('.sound-trigger')) {
+    } else if (el.matches('.layers')) {
+      track('portfolio_source_select', { project: 'Mnemosyne', section });
+    } else if (el.matches('.sound-toggle')) {
       track('portfolio_soundtrack_select', {});
     } else if (el.matches('a[href^="https://"]')) {
       const link = new URL(el.href);

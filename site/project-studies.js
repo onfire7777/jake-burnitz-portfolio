@@ -1,0 +1,164 @@
+// Posters and the WebGL view share the same physical models and camera. One
+// canvas moves between studies; only the visible, changing pose costs a frame.
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const states = new Map();
+const visible = new Set();
+const clamp = (value) => Math.max(0, Math.min(1, value));
+let studio,
+  loading,
+  failed = false,
+  active,
+  frame = 0,
+  lastDraw = 0;
+
+function still() {
+  return reduced.matches || navigator.connection?.saveData === true || failed;
+}
+function fallback(state) {
+  const variant = state.pressed ? "-open" : "";
+  const source = `assets/developer/study-${state.name}${variant}.webp`;
+  if (state.image.getAttribute("src") !== source) state.image.src = source;
+}
+function releaseCanvas() {
+  if (active) active.stage.classList.remove("study-live");
+  studio?.canvas.remove();
+  active = null;
+}
+function requestDraw() {
+  if (!frame && !document.hidden && !still() && visible.size)
+    frame = requestAnimationFrame(draw);
+}
+async function prepare() {
+  if (loading || studio || still()) return;
+  loading = true;
+  try {
+    const { createStudio } = await import("./assets/developer/study-engine.js");
+    if (still()) return;
+    studio = await createStudio();
+    studio.canvas.addEventListener("webglcontextlost", () => {
+      failed = true;
+      releaseCanvas();
+    });
+  } catch {
+    // Both authored poses stay usable when the browser cannot allocate WebGL.
+    failed = true;
+    releaseCanvas();
+  } finally {
+    loading = false;
+    requestDraw();
+  }
+}
+function draw(now) {
+  frame = 0;
+  if (document.hidden || still() || !visible.size) {
+    releaseCanvas();
+    return;
+  }
+  if (!studio) {
+    void prepare();
+    return;
+  }
+  if (now - lastDraw < 32) {
+    requestDraw();
+    return;
+  }
+  let chosen,
+    box,
+    distance = Infinity;
+  for (const state of visible) {
+    const rect = state.stage.getBoundingClientRect();
+    const middle = Math.abs((rect.top + rect.bottom - innerHeight) / 2);
+    if (middle < distance) {
+      chosen = state;
+      box = rect;
+      distance = middle;
+    }
+  }
+  if (!chosen || !box.width || !box.height) return;
+  const scroll = clamp((innerHeight - box.top) / (innerHeight + box.height));
+  const target = chosen.pressed ? 1 : 0.06 + scroll * 0.56;
+  const turn = (scroll - 0.5) * 0.19;
+  if (active !== chosen) {
+    releaseCanvas();
+    active = chosen;
+    chosen.stage.append(studio.canvas);
+    chosen.phase = chosen.pressed ? 1 : 0.15;
+    chosen.drawn = null;
+  }
+  // Scroll follows position directly. The discrete button gets a short damped
+  // movement, independent of scroll direction. No animation runs at rest.
+  if (chosen.buttonMoving) {
+    chosen.phase +=
+      (target - chosen.phase) *
+      (1 - Math.exp(-Math.min(65, now - lastDraw) / 72));
+    if (Math.abs(chosen.phase - target) < 0.004) chosen.buttonMoving = false;
+  } else chosen.phase = target;
+  const dpr = Math.min(devicePixelRatio || 1, 1.5, 1152 / box.width);
+  const w = Math.round(box.width * dpr),
+    h = Math.round(box.height * dpr);
+  const previous = chosen.drawn;
+  if (
+    !previous ||
+    Math.abs(previous.phase - chosen.phase) > 0.001 ||
+    Math.abs(previous.turn - turn) > 0.0008 ||
+    previous.w !== w ||
+    previous.h !== h
+  ) {
+    try {
+      studio.draw(chosen.name, chosen.phase, turn, w, h);
+      chosen.stage.classList.add("study-live");
+      chosen.drawn = { phase: chosen.phase, turn, w, h };
+      lastDraw = now;
+    } catch {
+      failed = true;
+      releaseCanvas();
+      return;
+    }
+  }
+  if (chosen.buttonMoving) requestDraw();
+}
+const observer = new IntersectionObserver((entries) => {
+  for (const entry of entries) {
+    const state = states.get(entry.target);
+    if (entry.isIntersecting) visible.add(state);
+    else visible.delete(state);
+  }
+  if (!visible.size) releaseCanvas();
+  else requestDraw();
+});
+for (const figure of document.querySelectorAll("[data-project-study]")) {
+  const stage = figure.querySelector("[data-study-stage]"),
+    image = stage?.querySelector("img");
+  if (!image) continue;
+  const state = {
+    stage,
+    image,
+    name: figure.dataset.projectStudy,
+    pressed: false,
+    phase: 0.15,
+    buttonMoving: false,
+  };
+  states.set(stage, state);
+  observer.observe(stage);
+  const button = figure.querySelector("[data-study-control]");
+  if (!button) continue;
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    state.pressed = !state.pressed;
+    state.buttonMoving = true;
+    button.setAttribute("aria-pressed", String(state.pressed));
+    fallback(state);
+    requestDraw();
+  });
+}
+function updatePreference() {
+  if (still()) releaseCanvas();
+  else requestDraw();
+}
+addEventListener("scroll", requestDraw, { passive: true });
+addEventListener("resize", requestDraw, { passive: true });
+reduced.addEventListener("change", updatePreference);
+navigator.connection?.addEventListener("change", updatePreference);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) requestDraw();
+});
