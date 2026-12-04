@@ -28,6 +28,9 @@
   --serif: Serif, Georgia, serif;
   --mono: Mono, monospace;
   --gutter: clamp(20px, 5.8vw, 100px);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --enter: 0.75s;
+  --quick: 0.35s;
 }
 * {
   box-sizing: border-box;
@@ -114,6 +117,7 @@ summary:focus-visible {
   align-items: center;
 }
 .top nav a {
+  gap: 4px;
   font-size: 14px;
   min-height: 44px;
   display: inline-flex;
@@ -168,10 +172,10 @@ summary:focus-visible {
   letter-spacing: -0.087em;
   pointer-events: none;
 }
-.nameplate h1 span:first-child {
+.nameplate h1 > span:first-child {
   grid-column: 1;
 }
-.nameplate h1 span:last-child {
+.nameplate h1 > span:last-child {
   grid-column: 3;
   justify-self: end;
   font: italic 400 1.025em/0.93 var(--serif);
@@ -187,8 +191,10 @@ summary:focus-visible {
   min-width: 0;
   margin: 0;
   z-index: 1;
-  max-width: 270px;
-  transform: translateX(-8%);
+  justify-self: center;
+  width: 138%;
+  max-width: 380px;
+  transform: translateX(-9%);
 }
 .specimen {
   width: 100%;
@@ -496,7 +502,7 @@ summary:focus-visible {
     white-space: nowrap;
     letter-spacing: -0.064em;
   }
-  .nameplate h1 span:last-child {
+  .nameplate h1 > span:last-child {
     margin-left: 0.035em;
   }
   .art {
@@ -890,5 +896,150 @@ summary:focus-visible {
   }
   .proof-result p {
     font-size: 13px;
+  }
+}
+
+/* Project index: numbered entries with one shared title scale. */
+.project-band .count {
+  order: 1;
+  font: 400 11px/1 var(--mono);
+  letter-spacing: 0.025em;
+  color: var(--muted);
+}
+.kicker .index {
+  margin: 0 9px 0 0;
+  color: var(--accent);
+}
+@media (min-width: 641px) {
+  .feature h3,
+  .feature-memory h3,
+  .feature-skills h3 {
+    font-size: clamp(2.95rem, 5.6vw, 6.6rem);
+  }
+}
+
+/* Hover details. Lines and arrows move a few pixels; nothing changes layout. */
+.picture-links a,
+.proof-result a {
+  position: relative;
+}
+.picture-links a:hover,
+.proof-result a:hover {
+  text-decoration: none;
+}
+.picture-links a::after,
+.proof-result a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--quick) var(--ease);
+}
+.picture-links a:hover::after,
+.picture-links a:focus-visible::after,
+.proof-result a:hover::after,
+.proof-result a:focus-visible::after {
+  transform: none;
+}
+.picture-links a span,
+.top nav a span,
+.profile-controls > a span,
+.caption-type span {
+  display: inline-block;
+  transition: transform var(--quick) var(--ease);
+}
+.picture-links a:hover span,
+.top nav a:hover span,
+.profile-controls > a:hover span {
+  transform: translate(2px, -2px);
+}
+.art-link:hover .caption-type span {
+  transform: translate(2px, 2px);
+}
+
+/* Masthead entrance. Each rule animates from a hidden state to the authored
+   layout, so the page is complete without it and reduced motion skips it. */
+.nameplate h1 > span {
+  clip-path: inset(-0.3em -0.4em 0);
+}
+.rise {
+  display: block;
+  animation: rise var(--enter) var(--ease) backwards;
+}
+.nameplate h1 > span:last-child .rise {
+  animation-delay: 60ms;
+}
+.role::before {
+  transform-origin: left;
+  animation: draw var(--enter) var(--ease) backwards;
+}
+.art-link,
+.intro,
+.ctas {
+  animation: settle var(--enter) var(--ease) 180ms backwards;
+}
+.intro {
+  animation-delay: 220ms;
+}
+.ctas {
+  animation-delay: 250ms;
+}
+@keyframes rise {
+  from {
+    transform: translateY(104%);
+  }
+}
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (max-width: 640px) {
+  .nameplate h1 > span {
+    display: inline-block;
+  }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+  .art {
+    width: 122%;
+  }
+}
+@media (min-width: 1581px) {
+  .art {
+    max-width: 335px;
+  }
+}
+
+/* Scroll reveals run on the compositor from native scroll position. Only text
+   and the heading rule move. The studies, their sections, and the connector
+   lines between projects stay still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .project-band {
+      view-timeline: --band block;
+    }
+    .kicker,
+    .feature h3,
+    .project-copy,
+    .picture-links {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 12%;
+    }
+    .project-band::after {
+      transform-origin: left;
+      animation: draw linear both;
+      animation-timeline: --band;
+      animation-range: entry 0% cover 30%;
+    }
   }
 }

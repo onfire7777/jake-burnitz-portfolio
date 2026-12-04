@@ -1,6 +1,6 @@
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform
-  Link: </assets/instrument-sans.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </assets/instrument-serif.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+  Link: </assets/instrument-sans.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </assets/instrument-serif.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </assets/instrument-serif-italic.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
 
 /*
   X-Content-Type-Options: nosniff

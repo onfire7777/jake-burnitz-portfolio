@@ -6,8 +6,11 @@ if (context) {
   poster.hidden = true;
 }
 const prefersStill = matchMedia("(prefers-reduced-motion:reduce)");
+const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 let inView = true;
 let frameId = 0;
+let lean = 0;
+let leanTarget = 0;
 const materials = [
   {
     top: "#446f59",
@@ -63,7 +66,7 @@ function render() {
         -0.5,
         Math.min(0.5, 1 - box.bottom / Math.max(innerHeight, 1) - 0.38),
       );
-  const yaw = 0.4 + 0.19 * progression;
+  const yaw = 0.4 + 0.19 * progression + lean;
   const elevation = 0.68 + 0.04 * progression;
   const cosY = Math.cos(yaw),
     sinY = Math.sin(yaw),
@@ -196,14 +199,29 @@ function render() {
     });
   });
 }
-// The small masthead specimen follows native scroll and rests between updates.
+// The masthead specimen follows native scroll, leans a few degrees toward a
+// fine pointer, and rests between updates.
 function requestDraw() {
   if (frameId || !inView) return;
   frameId = requestAnimationFrame(() => {
     frameId = 0;
+    const gap = leanTarget - lean;
+    lean = Math.abs(gap) > 0.001 ? lean + gap * 0.16 : leanTarget;
     render();
+    if (lean !== leanTarget) requestDraw();
   });
 }
+const specimenLink = canvas.closest(".art-link");
+specimenLink.addEventListener("pointermove", (event) => {
+  if (!finePointer.matches || prefersStill.matches) return;
+  const box = specimenLink.getBoundingClientRect();
+  leanTarget = ((event.clientX - box.left) / box.width - 0.5) * 0.3;
+  requestDraw();
+});
+specimenLink.addEventListener("pointerleave", () => {
+  leanTarget = 0;
+  requestDraw();
+});
 new ResizeObserver(requestDraw).observe(canvas);
 new IntersectionObserver((entries) => {
   inView = entries[0].isIntersecting;
