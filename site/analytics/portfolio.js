@@ -62,14 +62,16 @@ if (production && control) {
       track('portfolio_link_click', { destination: link.hostname, link_path: link.pathname, section });
     }
   }, true);
+  // The three project sheets share one section name: report each name once,
+  // also when two of them arrive in the same batch of entries.
+  const reported = new Set();
   const sections = new IntersectionObserver(entries => {
     for (const entry of entries) {
-      if (entry.isIntersecting && enabled) {
-        const section = entry.target.dataset.section;
-        track('portfolio_section_view', { section });
-        // The three project sheets share one section name: report it once.
-        document.querySelectorAll(`main [data-section="${section}"]`).forEach(same => sections.unobserve(same));
-      }
+      const section = entry.target.dataset.section;
+      if (!entry.isIntersecting || !enabled || reported.has(section)) continue;
+      reported.add(section);
+      track('portfolio_section_view', { section });
+      document.querySelectorAll(`main [data-section="${section}"]`).forEach(same => sections.unobserve(same));
     }
   }, { rootMargin: '0px 0px -20% 0px' });
   document.querySelectorAll('main [data-section]').forEach(section => sections.observe(section));
