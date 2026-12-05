@@ -50,7 +50,10 @@ body {
   color: var(--ink);
   background: var(--paper);
   font: 400 16px/1.52 var(--sans);
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 a,
 button,
@@ -368,6 +371,7 @@ summary:focus-visible {
   font-size: clamp(14px, 1.18vw, 18px);
   line-height: 1.48;
   color: var(--muted);
+  text-wrap: pretty;
 }
 .picture-links {
   display: flex;
@@ -380,10 +384,6 @@ summary:focus-visible {
   font-weight: 600;
   border-bottom: 1px solid var(--line);
   padding: 2px 0;
-}
-.picture-links a span {
-  color: var(--accent);
-  font-weight: 400;
 }
 .study {
   margin: 0;
@@ -476,186 +476,6 @@ summary:focus-visible {
   }
   .feature-memory h3 {
     font-size: clamp(3.05rem, 6.5vw, 5rem);
-  }
-}
-@media (max-width: 640px) {
-  .top {
-    height: 47px;
-  }
-  .top nav a {
-    font-size: 13px;
-  }
-  .hero {
-    padding: 20px 0 30px;
-  }
-  .role {
-    font-size: 10px;
-    margin-bottom: 8px;
-  }
-  .nameplate {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0;
-    padding: 0;
-  }
-  .nameplate h1 {
-    display: block;
-    grid-area: auto;
-    font-size: clamp(3.9rem, 18.6vw, 7.6rem);
-    line-height: 0.97;
-    white-space: nowrap;
-    letter-spacing: -0.055em;
-  }
-  .nameplate h1 > span:last-child {
-    margin-left: 0.035em;
-  }
-  .art {
-    transform: none;
-    grid-area: auto;
-    max-width: none;
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 4px;
-    margin: 10px 0 0;
-  }
-  .specimen {
-    flex: none;
-    width: clamp(95px, 26vw, 136px);
-    aspect-ratio: 1.85;
-  }
-  .art-link {
-    width: max-content;
-    max-width: 100%;
-    display: flex;
-    gap: 9px;
-    text-align: left;
-  }
-  .art .caption-type {
-    font-size: 10px;
-  }
-
-  .byline {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-    padding-top: 14px;
-  }
-  .intro {
-    font-size: clamp(1.48rem, 5.8vw, 2.02rem);
-    max-width: 32ch;
-  }
-  .project-band {
-    gap: 12px;
-  }
-  .project-band h2 {
-    font-size: 1.25rem;
-  }
-  .feature {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    min-height: auto;
-    padding: 21px 0 24px 14px;
-    border-left: 1px solid var(--line);
-    margin-left: 4px;
-  }
-  .feature::before {
-    left: -1px;
-    top: 32px;
-    bottom: auto;
-    height: 1px;
-    width: 8px;
-  }
-  .feature::after {
-    display: none;
-  }
-  .feature-memory .project-text,
-  .feature-memory .study,
-  .feature-voice .study,
-  .feature-skills .study {
-    grid-area: auto;
-    margin: 0;
-    padding: 0;
-  }
-  .feature .project-text {
-    grid-row: 1;
-  }
-  .feature .study {
-    grid-row: 2;
-    justify-self: center;
-    max-width: 370px;
-  }
-  .feature-memory .study {
-    justify-self: start;
-    max-width: 320px;
-  }
-  .feature-skills .study {
-    justify-self: end;
-    max-width: 340px;
-  }
-  .kicker {
-    margin-bottom: 5px;
-    font-size: 10px;
-  }
-  .feature h3,
-  .feature-memory h3 {
-    font-size: clamp(2.65rem, 10.2vw, 3.6rem);
-  }
-  .feature-skills h3 {
-    font-size: clamp(2.45rem, 8.8vw, 3.4rem);
-  }
-  .feature-skills h3 > span:not(.word) {
-    display: inline;
-  }
-  .project-copy {
-    max-width: 39ch;
-    margin: 8px 0 7px;
-    font-size: 14px;
-  }
-  .picture-links {
-    gap: 7px 14px;
-  }
-  .picture-links a {
-    font-size: 13px;
-  }
-  .study figcaption {
-    bottom: 0;
-  }
-  .study [data-study-control] {
-    font-size: 11px;
-  }
-  .section {
-    padding-bottom: 24px;
-  }
-}
-@media (max-width: 365px) {
-  .wrap {
-    padding-inline: 16px;
-  }
-  .nameplate h1 {
-    font-size: 18.6vw;
-  }
-  .hero {
-    padding-top: 17px;
-  }
-  .intro {
-    font-size: 1.43rem;
-  }
-  .specimen {
-    width: 82px;
-  }
-  .art {
-    margin-top: 8px;
-  }
-  .feature {
-    padding-inline-start: 11px;
-  }
-  .study figcaption {
-    position: static;
-  }
-  .art .caption-type {
-    font-size: 9px;
   }
 }
 .sound {
@@ -855,14 +675,6 @@ summary:focus-visible {
   height: 100%;
   object-fit: contain;
 }
-@media (max-width: 640px) {
-  .proof-result {
-    padding: 9px 0 9px 11px;
-  }
-  .proof-result p {
-    font-size: 13px;
-  }
-}
 
 /* Project index: numbered entries with one shared title scale. */
 .project-band .count {
@@ -872,7 +684,9 @@ summary:focus-visible {
   color: var(--muted);
 }
 .kicker .index {
-  margin: 0 9px 0 0;
+  margin: 0 0.5em 0 0;
+  font: italic 400 1.9em/0 var(--serif);
+  letter-spacing: 0;
   color: var(--accent);
 }
 @media (min-width: 641px) {
@@ -883,7 +697,9 @@ summary:focus-visible {
   }
 }
 
-/* Hover details. Lines and arrows move a few pixels; nothing changes layout. */
+/* Hover details. Lines draw, arrows step two pixels, and link labels roll one
+   line up to a copy of themselves. Nothing changes layout, and the roll only
+   exists where a pointer can hover. */
 .picture-links a,
 .proof-result a {
   position: relative;
@@ -909,63 +725,146 @@ summary:focus-visible {
 .proof-result a:focus-visible::after {
   transform: none;
 }
-.picture-links a span,
-.top nav a span,
-.closing-line a span,
-.closing-foot a span,
-.caption-type span {
+/* Arrows are drawn, not typed: no face on the page carries the glyph, so it
+   used to come from whatever system font answered, and as an emoji on some
+   phones. */
+.arrow {
   display: inline-block;
-  transition: transform var(--quick) var(--ease);
+  width: 0.62em;
+  height: 0.62em;
+  background: currentColor;
+  -webkit-mask: url("assets/developer/arrow.svg") center / contain no-repeat;
+  mask: url("assets/developer/arrow.svg") center / contain no-repeat;
+  transition: translate var(--quick) var(--ease);
 }
-.picture-links a:hover span,
-.top nav a:hover span,
-.closing-line a:hover span,
-.closing-foot a:hover span {
-  transform: translate(2px, -2px);
+.arrow.se {
+  rotate: 90deg;
 }
-.art-link:hover .caption-type span {
-  transform: translate(2px, 2px);
+.arrow.up {
+  rotate: -45deg;
+}
+a:hover > .arrow.up {
+  translate: 0 -2px;
+}
+.picture-links .arrow {
+  color: var(--accent);
+}
+a:hover > .arrow {
+  translate: 2px -2px;
+}
+.art-link:hover .arrow {
+  translate: 2px 2px;
+}
+.roll {
+  display: inline-block;
+  line-height: 1.5;
+  clip-path: inset(0 -0.1em);
+}
+.roll > span {
+  display: inline-block;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .roll > span {
+    text-shadow: 0 1.5em 0 currentColor;
+    transition: transform 0.5s var(--ease);
+  }
+  a:hover .roll > span,
+  a:focus-visible .roll > span {
+    transform: translateY(-1.5em);
+  }
+  .top nav a:hover {
+    text-decoration: none;
+  }
+}
+@media (forced-colors: active) {
+  .arrow {
+    forced-color-adjust: none;
+    background: LinkText;
+  }
 }
 
-/* Opening sequence. One staged entrance, about 1.6s end to end: the rule,
-   the name, the specimen, the statement line by line, then the button. Each
-   rule animates from a hidden state to the authored layout, so the page is
-   complete without it and reduced motion skips it. */
-.nameplate h1 > span {
+/* Opening sequence. One staged entrance, about 1.6s end to end: the rule, the
+   name letter by letter, the specimen, the statement word by word, then the
+   button. Each rule animates from a hidden state to the authored layout, so
+   the page is complete without it and reduced motion skips it. */
+.nameplate h1 > span,
+.closing-name > span {
+  white-space: nowrap;
   clip-path: inset(-0.3em -0.4em 0);
+}
+.nameplate h1 > span:last-child,
+.closing-name > span:last-child {
+  --from: 150ms;
+}
+.ch {
+  display: inline-block;
+  transform-origin: 50% 100%;
+}
+:is(.nameplate h1, .closing-name) .ch:nth-child(2) {
+  --c: 1;
+}
+:is(.nameplate h1, .closing-name) .ch:nth-child(3) {
+  --c: 2;
+}
+:is(.nameplate h1, .closing-name) .ch:nth-child(4) {
+  --c: 3;
+}
+:is(.nameplate h1, .closing-name) .ch:nth-child(5) {
+  --c: 4;
+}
+:is(.nameplate h1, .closing-name) .ch:nth-child(6) {
+  --c: 5;
+}
+:is(.nameplate h1, .closing-name) .ch:nth-child(7) {
+  --c: 6;
+}
+/* Each letter is its own box, which drops the kerning Instrument Sans sets
+   between J-a and k-e. These two margins put it back. */
+:is(.nameplate h1, .closing-name) > span:first-child > .ch:nth-child(2) {
+  margin-left: -0.0097em;
+}
+:is(.nameplate h1, .closing-name) > span:first-child > .ch:nth-child(4) {
+  margin-left: -0.0323em;
+}
+.nameplate .ch {
+  animation: rise-letter var(--enter) var(--ease)
+    calc(var(--from, 0ms) + var(--c, 0) * 45ms) backwards;
 }
 .rise {
   display: block;
   animation: rise var(--enter) var(--ease) backwards;
-}
-.nameplate h1 > span:last-child .rise {
-  animation-delay: 90ms;
 }
 .role::before {
   transform-origin: left;
   animation: draw var(--enter) var(--ease) backwards;
 }
 .art-link {
-  animation: settle-art var(--enter) var(--ease) 220ms backwards;
+  animation: settle-art var(--enter) var(--ease) 260ms backwards;
 }
 .intro {
   animation: appear 0.6s ease-out 400ms backwards;
 }
 .intro .word > span {
   animation: rise-word var(--enter) var(--ease)
-    calc(var(--t, 0ms) + var(--i, 0) * var(--step)) backwards;
+    calc(var(--t, 0ms) + var(--i, 0) * var(--step) + var(--w, 0) * 26ms)
+    backwards;
 }
 .ctas {
-  animation: settle var(--enter) var(--ease) 560ms backwards;
+  animation: settle var(--enter) var(--ease) 620ms backwards;
 }
 @keyframes rise {
   from {
     transform: translateY(104%);
   }
 }
+@keyframes rise-letter {
+  from {
+    transform: translateY(1.25em) rotate(8deg);
+  }
+}
 @keyframes rise-word {
   from {
-    transform: translateY(140%);
+    transform: translateY(140%) rotate(4deg);
   }
 }
 @keyframes draw {
@@ -992,38 +891,53 @@ summary:focus-visible {
 }
 
 /* Reveal on enter. developer.js marks what starts below the fold as .pending
-   and swaps it to .in once, when it scrolls into view. Statement type is
-   wrapped word by word so each line rises out of its own mask; words on one
-   line share a delay. Only transform and opacity change, on text and rules.
+   and swaps it to .in once, when it scrolls into view. Statements are wrapped
+   word by word and rise out of their line with a slight turn, one word after
+   the next. Project titles and the closing name do the same letter by letter.
+   Mono labels type on. Only transform and opacity change, on text and rules.
    The studies, their sections, and the connector lines stay still. */
 .word {
   display: inline-block;
+  white-space: nowrap;
+  text-indent: 0;
   clip-path: inset(-0.25em -0.12em -0.2em);
 }
 .word > span {
   display: inline-block;
+  transform-origin: 0 100%;
 }
-.pending .word > span,
-.closing-name.pending .rise {
-  transform: translateY(140%);
+.pending .word > span {
+  transform: translateY(140%) rotate(4deg);
 }
-.in .word > span,
-.closing-name.in .rise {
+.pending [data-split="chars"] .word > span {
+  transform: none;
+}
+.pending .ch {
+  transform: translateY(1.4em) rotate(8deg);
+}
+.in .word > span {
   transition: transform var(--enter) var(--ease)
-    calc(var(--i, 0) * var(--step));
+    calc(var(--i, 0) * var(--step) + var(--w, 0) * 26ms);
 }
-.closing-name > span:last-child .rise {
-  --i: 1;
+.in .ch {
+  transition: transform var(--enter) var(--ease)
+    calc(var(--from, 0ms) + var(--c, 0) * var(--gap, 26ms));
 }
-.closing-name .rise {
-  animation: none;
+.closing-name .ch {
+  --gap: 45ms;
 }
-.project-text.pending > :not(h3),
+.pending .tick {
+  opacity: 0;
+}
+.in .tick {
+  transition: opacity 0.35s ease-out calc(120ms + var(--c, 0) * 22ms);
+}
+.project-text.pending > :not(h3, .kicker),
 .about-notes.pending p,
 .project-band.pending .count {
   opacity: 0;
 }
-.project-text.in > :not(h3),
+.project-text.in > :not(h3, .kicker),
 .about-notes.in p,
 .project-band.in .count {
   transition: opacity 0.9s ease-out 0.25s;
@@ -1052,11 +966,6 @@ summary:focus-visible {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-@media (max-width: 640px) {
-  .nameplate h1 > span {
-    display: inline-block;
-  }
-}
 @media (min-width: 641px) and (max-width: 900px) {
   .art {
     width: 122%;
@@ -1084,6 +993,7 @@ summary:focus-visible {
   margin: clamp(10px, 1.4vw, 20px) 0 0;
   font: 400 clamp(1.9rem, 3.4vw, 3.9rem) / 1.08 var(--serif);
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 .closing-line a {
   white-space: nowrap;
@@ -1093,9 +1003,8 @@ summary:focus-visible {
   text-underline-offset: 0.16em;
   text-decoration-color: var(--dark-rule);
 }
-.closing-line a span {
+.closing-line .arrow {
   font-size: 0.8em;
-  font-style: normal;
 }
 .closing-line a:hover {
   text-decoration-color: currentColor;
@@ -1113,9 +1022,6 @@ summary:focus-visible {
   margin: clamp(30px, 5vw, 84px) 0 clamp(26px, 4.4vw, 70px);
   font: 500 clamp(4.15rem, 14.65vw, 15.7rem) / 0.91 var(--sans);
   letter-spacing: -0.065em;
-}
-.closing-name > span {
-  clip-path: inset(-0.3em -0.4em 0);
 }
 .closing-name > span:last-child {
   font: italic 400 0.97em/0.93 var(--serif);
@@ -1158,6 +1064,8 @@ summary:focus-visible {
   margin: 0;
   font: 400 clamp(2.1rem, 4vw, 4.6rem) / 1.04 var(--serif);
   letter-spacing: -0.02em;
+  text-indent: 1.9em;
+  text-wrap: balance;
 }
 .about-notes {
   max-width: 44ch;
@@ -1168,6 +1076,7 @@ summary:focus-visible {
 }
 .about-notes p {
   margin: 0 0 1em;
+  text-wrap: pretty;
 }
 .about-notes a {
   border-bottom: 1px solid var(--line);
@@ -1179,19 +1088,6 @@ summary:focus-visible {
 #about,
 #contact {
   scroll-margin-top: 24px;
-}
-@media (max-width: 640px) {
-  .about-body {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding-top: 18px;
-  }
-  .about-notes {
-    padding-top: 0;
-  }
-  .top nav {
-    gap: 14px;
-  }
 }
 
 /* Not-found page, in the masthead's type. */
@@ -1225,4 +1121,318 @@ summary:focus-visible {
 }
 .not-found h1 > span:last-child .rise {
   animation-delay: 60ms;
+}
+
+/* Phone edition. Not the desktop page narrowed: the same type, colour and
+   motion, laid out again for one hand and one column. The name stacks and
+   fills the width. The specimen sits under it at full size. Each project
+   opens with its object edge to edge, then its title at display size, then
+   links as full-width rows. Body copy steps up to 17px. Navigation leaves the
+   top bar for a capsule in thumb reach, beside the soundtrack control. */
+@media (max-width: 640px) {
+  :root {
+    --gutter: clamp(18px, 5.6vw, 34px);
+  }
+  html {
+    scroll-padding-top: 16px;
+  }
+  body {
+    font-size: 17px;
+  }
+  a,
+  button,
+  summary {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .top {
+    height: 56px;
+  }
+  .top nav,
+  .sound {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .top nav {
+    position: fixed;
+    z-index: 10;
+    left: var(--gutter);
+    gap: 0;
+    height: 50px;
+    padding-inline: 8px;
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--paper);
+    box-shadow: 0 3px 9px color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+  .top nav a {
+    min-height: 48px;
+    padding-inline: 12px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .sound {
+    left: auto;
+    right: var(--gutter);
+    transform: none;
+    justify-items: end;
+  }
+  .sound-toggle {
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    font-size: 0;
+  }
+  .sound-toggle .vinyl {
+    width: 22px;
+    height: 22px;
+  }
+  .sound-toggle > span {
+    display: none;
+  }
+  .top nav a:active,
+  .sound-toggle:active,
+  .sound-toggle[aria-expanded="true"] {
+    background: var(--wash);
+  }
+  .top nav a:active {
+    border-radius: 20px;
+  }
+
+  .hero {
+    padding: 24px 0 68px;
+  }
+  .role {
+    margin-bottom: 22px;
+  }
+  .nameplate {
+    display: block;
+    padding: 0;
+  }
+  .nameplate h1 {
+    display: block;
+    font-size: 34.5vw;
+    line-height: 0.8;
+  }
+  .nameplate h1 > span,
+  .closing-name > span {
+    display: block;
+  }
+  .nameplate h1 > span:last-child,
+  .closing-name > span:last-child {
+    margin-top: 0.05em;
+    padding-right: 0.04em;
+    font-size: 0.96em;
+    text-align: right;
+  }
+  .art {
+    display: block;
+    width: 100%;
+    max-width: none;
+    margin: 7vw 0 0;
+    transform: none;
+  }
+  .art-link {
+    gap: 10px;
+  }
+  .specimen {
+    width: 86%;
+    margin-inline: auto;
+  }
+  .byline {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 30px;
+    padding-top: 46px;
+  }
+  .intro {
+    max-width: none;
+    font-size: clamp(1.6rem, 7.7vw, 2.9rem);
+    line-height: 1.1;
+  }
+  .ctas,
+  .ctas .primary-link {
+    width: 100%;
+  }
+  .ctas .primary-link {
+    justify-content: space-between;
+    min-height: 58px;
+    padding-inline: 22px;
+    font-size: 16px;
+  }
+
+  .section {
+    padding-bottom: 76px;
+  }
+  .project-band h2 {
+    font-size: 1.35rem;
+  }
+  .feature {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+    padding: 34px 0 60px;
+  }
+  .feature + .feature {
+    border-top: 1px solid var(--line);
+    padding-top: 44px;
+  }
+  .feature::before,
+  .feature::after {
+    display: none;
+  }
+  .feature .study {
+    order: -1;
+    width: auto;
+    max-width: none;
+    margin: 0 calc(var(--gutter) * -1);
+  }
+  .study figcaption,
+  .study .proof-caption {
+    position: static;
+    display: block;
+    padding-inline: var(--gutter);
+    text-align: left;
+  }
+  .study [data-study-control] {
+    min-height: 48px;
+    padding: 0;
+    font-size: 14px;
+  }
+  .proof-result {
+    max-width: none;
+    margin: 4px 0 18px;
+    padding: 10px 0 10px 13px;
+  }
+  .proof-result p,
+  .proof-result a {
+    font-size: 15px;
+  }
+  .feature .project-text {
+    padding: 26px 0 0;
+  }
+  .kicker {
+    margin-bottom: 16px;
+  }
+  .feature h3,
+  .feature-memory h3,
+  .feature-skills h3 {
+    font-size: clamp(3.6rem, 20vw, 7.4rem);
+    line-height: 0.88;
+  }
+  .project-copy {
+    max-width: none;
+    margin: 22px 0 28px;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .picture-links {
+    display: grid;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .picture-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 58px;
+    padding: 0;
+    font-size: 16px;
+  }
+  .picture-links a:active {
+    color: var(--accent);
+  }
+  .picture-links .arrow,
+  .closing-foot .arrow {
+    width: 0.8em;
+    height: 0.8em;
+  }
+
+  .about-body {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 36px 0 0;
+  }
+  .about-lead {
+    max-width: none;
+    font-size: clamp(1.9rem, 8.6vw, 3.3rem);
+    line-height: 1.06;
+  }
+  .about-notes {
+    max-width: none;
+    padding-top: 0;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .closing {
+    margin-top: 0;
+    padding: 68px 0 calc(92px + env(safe-area-inset-bottom));
+  }
+  .closing-line {
+    max-width: none;
+    margin-top: 22px;
+    font-size: clamp(1.9rem, 8.6vw, 3.3rem);
+  }
+  .closing-name {
+    display: block;
+    margin: 76px 0 52px;
+    font-size: 34.5vw;
+    line-height: 0.8;
+  }
+  .closing-foot,
+  .closing-foot .profile-controls {
+    display: grid;
+    justify-content: normal;
+    gap: 0;
+  }
+  .closing-foot {
+    padding-top: 0;
+    font-size: 15px;
+  }
+  .closing-foot .profile-controls {
+    margin-right: 0;
+  }
+  .film-list summary {
+    list-style: none;
+  }
+  .film-list summary::-webkit-details-marker {
+    display: none;
+  }
+  .film-list summary::after {
+    content: "+";
+    font: 400 16px/1 var(--mono);
+  }
+  .film-list[open] summary::after {
+    content: "−";
+  }
+  .film-list ul {
+    margin: 0;
+  }
+  .film-list li + li {
+    margin-top: 0;
+  }
+  .film-list li a {
+    padding-left: 16px;
+  }
+  .closing-foot a,
+  .closing-foot summary,
+  .closing-foot button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    border-bottom: 1px solid var(--dark-rule);
+  }
+  .closing-foot a:active,
+  .closing-foot summary:active {
+    color: var(--paper);
+  }
+}
+@media (max-width: 359px) {
+  .top nav a {
+    padding-inline: 9px;
+    font-size: 14px;
+  }
 }

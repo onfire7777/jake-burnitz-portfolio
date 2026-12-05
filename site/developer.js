@@ -302,61 +302,124 @@ function enableVideoPlayback() {
 }
 enableVideoPlayback();
 
-// Reveal on enter. Type marked data-split is wrapped word by word so each line
-// can rise out of its own mask, and unwrapped again once it has settled.
-// Anything already on screen at load is left as authored, and so is everything
-// when motion is reduced or this script does not run.
+// Reveal on enter. Statements marked data-split are wrapped word by word so each
+// word can rise out of its line; data-split="chars" titles are wrapped letter by
+// letter; data-type labels fade on one character at a time. Everything is
+// unwrapped again once it has settled. Anything already on screen at load is
+// left as authored, and so is everything when motion is reduced or this script
+// does not run.
 function enableReveals() {
   if (prefersStill.matches || !("IntersectionObserver" in window)) return;
-  const wrapWords = (root) => {
+  const box = (name, ...content) => {
+    const node = document.createElement("span");
+    if (name) node.className = name;
+    node.append(...content);
+    return node;
+  };
+  const textsIn = (root, skipLinks) => {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (node) =>
-        node.parentElement.closest("a") || !node.data.trim()
+        !node.data.trim() || (skipLinks && node.parentElement.closest("a"))
           ? NodeFilter.FILTER_REJECT
           : NodeFilter.FILTER_ACCEPT,
     });
     const texts = [];
     while (walker.nextNode()) texts.push(walker.currentNode);
-    const wrap = (content) => {
-      const word = document.createElement("span");
-      const inner = document.createElement("span");
-      word.className = "word";
-      inner.append(content);
-      word.append(inner);
-      return word;
-    };
-    for (const text of texts)
-      text.replaceWith(
-        ...text.data
-          .split(/(\s+)/)
-          .filter(Boolean)
-          .map((part) => (part.trim() ? wrap(part) : " ")),
-      );
-    for (const link of root.querySelectorAll("a")) {
-      const word = wrap("");
-      link.replaceWith(word);
-      word.firstChild.replaceChildren(link);
-    }
+    return texts;
   };
-  const numberLines = (root) => {
+  // Letters in their own boxes lose the font's kerning. Each pair's spacing is
+  // measured before the split and put back as a margin, so nothing shifts when
+  // the plain text returns.
+  const wrapWords = (root) => {
+    const byLetter = root.dataset.split === "chars";
+    const range = document.createRange();
+    const pairs = [];
+    let count = 0;
+    for (const text of textsIn(root, true)) {
+      let at = 0;
+      const parts = text.data
+        .split(/(\s+)/)
+        .filter(Boolean)
+        .map((part) => {
+          const from = at;
+          at += part.length;
+          if (!part.trim()) return " ";
+          if (!byLetter) return box("word", box("", part));
+          let before = 0;
+          const letters = [...part].map((letter, n) => {
+            range.setStart(text, from + n);
+            range.setEnd(text, from + n + 1);
+            const left = range.getBoundingClientRect().left;
+            const node = box("ch", letter);
+            node.style.setProperty("--c", count++);
+            if (n) pairs.push([node, left - before]);
+            before = left;
+            return node;
+          });
+          return box("word", box("", ...letters));
+        });
+      text.replaceWith(...parts);
+    }
+    for (const link of root.querySelectorAll("a")) {
+      const word = box("word", box(""));
+      link.replaceWith(word);
+      word.firstChild.append(link);
+    }
+    const gaps = pairs.map(
+      ([node]) =>
+        node.getBoundingClientRect().left -
+        node.previousSibling.getBoundingClientRect().left,
+    );
+    pairs.forEach(([node, natural], n) => {
+      const kern = natural - gaps[n];
+      if (Math.abs(kern) > 0.05) node.style.marginLeft = `${kern.toFixed(2)}px`;
+    });
+  };
+  const wrapTicks = (root) => {
+    let count = 0;
+    for (const text of textsIn(root))
+      text.replaceWith(
+        ...[...text.data].map((letter) => {
+          if (!letter.trim()) return letter;
+          const node = box("tick", letter);
+          node.style.setProperty("--c", count++);
+          return node;
+        }),
+      );
+  };
+  // Words on one line share a line number and count along it. Returns the
+  // longest delay, in milliseconds, that the stylesheet will derive from them.
+  const numberWords = (root) => {
     let line = -1;
+    let along = 0;
     let top = null;
+    let longest = root.querySelectorAll(".ch").length * 26;
     for (const word of root.querySelectorAll(".word")) {
       const y = Math.round(word.getBoundingClientRect().top);
       if (top === null || Math.abs(y - top) > 4) {
         top = y;
         line += 1;
+        along = 0;
       }
       word.style.setProperty("--i", line);
+      word.style.setProperty("--w", along);
+      longest = Math.max(longest, line * 80 + along * 26);
+      along += 1;
     }
-    return line;
+    return longest;
   };
-  const unwrapWords = (root) => {
+  const unwrap = (root) => {
     for (const word of root.querySelectorAll(".word"))
-      word.replaceWith(...word.firstChild.childNodes);
+      word.replaceWith(
+        ...(word.querySelector(".ch")
+          ? [word.textContent]
+          : word.firstChild.childNodes),
+      );
+    for (const tick of root.querySelectorAll(".tick"))
+      tick.replaceWith(tick.textContent);
     root.normalize();
   };
-  const splits = (item) =>
+  const splitsIn = (item) =>
     item.matches("[data-split]")
       ? [item]
       : [...item.querySelectorAll("[data-split]")];
@@ -367,9 +430,9 @@ function enableReveals() {
   const hold = intro?.getAnimations?.()[0];
   if (hold && hold.currentTime !== null && hold.currentTime < 380) {
     wrapWords(intro);
-    const lines = numberLines(intro);
+    const longest = numberWords(intro);
     intro.style.setProperty("--t", `${400 - hold.currentTime}ms`);
-    setTimeout(() => unwrapWords(intro), 1700 + lines * 80);
+    setTimeout(() => unwrap(intro), 1700 + longest);
   }
 
   const observer = new IntersectionObserver(
@@ -378,19 +441,22 @@ function enableReveals() {
         if (!entry.isIntersecting) continue;
         const item = entry.target;
         observer.unobserve(item);
-        const parts = splits(item);
-        const lines = Math.max(0, ...parts.map(numberLines));
+        const longest = Math.max(600, ...splitsIn(item).map(numberWords));
         item.classList.replace("pending", "in");
-        setTimeout(() => parts.forEach(unwrapWords), 1300 + lines * 80);
+        setTimeout(() => unwrap(item), 1300 + longest);
       }
     },
     { rootMargin: "0px 0px -8% 0px" },
   );
-  for (const item of document.querySelectorAll("[data-reveal]")) {
-    if (item.getBoundingClientRect().top < innerHeight) continue;
-    splits(item).forEach(wrapWords);
-    item.classList.add("pending");
-    observer.observe(item);
-  }
+  // Wait for the faces: kerning measured against a fallback font would be wrong.
+  document.fonts.ready.then(() => {
+    for (const item of document.querySelectorAll("[data-reveal]")) {
+      if (item.getBoundingClientRect().top < innerHeight) continue;
+      splitsIn(item).forEach(wrapWords);
+      item.querySelectorAll("[data-type]").forEach(wrapTicks);
+      item.classList.add("pending");
+      observer.observe(item);
+    }
+  });
 }
 enableReveals();
