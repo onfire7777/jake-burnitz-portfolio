@@ -28,23 +28,34 @@ npx wrangler deploy
 
 The site is set in three open-source faces, each under the SIL Open Font License: [Besley](https://github.com/indestructible-type/Besley) by Owen Earl, a Clarendon, for the name and the titles; [Special Gothic](https://github.com/google/fonts/tree/main/ofl/specialgothic) by Alistair McCready for text; and [TT2020](https://github.com/ctrlcctrlv/TT2020) by Fredrick Brennan, a typewriter face, for commands and commit hashes. The files in `site/assets/type/` are Latin subsets made with `pyftsubset`, and each sits beside its licence. None of the three licences reserves the font name, so the subsets keep their names.
 
+The typewriter's own markings, its name badge, rating plate, meter figures and paper scale, are in Preussische IV 44 Ausgabe 3 by Peter Wiegel, his drawing of the lettering the Prussian state railways prescribed for their rolling stock in 1905, from which DIN 1451 later came. It is licensed under [Creative Commons Attribution 3.0 Germany](http://creativecommons.org/licenses/by/3.0/de/). The unchanged file and its terms are in `artwork/type/wiegel/`; the site itself carries only pictures and a model made with it.
+
 ## Project graphics
 
 Each project has one object a visitor can read without knowing the software. BurnOS is a typewriter with a microphone where the keys would be: it types the planning brief from the sentence beside it, one letter at a time as the page scrolls. Mnemosyne is a card index that hands back one typed card with its source. The skills library is a shelf of manuals with a pointer on a rail that stops at one of them.
 
-The three studies share one WebGL canvas. `artwork/studies/objects.js` defines the geometry and articulation. `artwork/studies/studio.js` supplies the camera, lighting, and materials.
+The three studies share one WebGL canvas. `artwork/studies/objects.js` assembles the objects and moves them. `artwork/studies/studio.js` supplies the camera, lighting, and materials.
 
-Every word on the objects is typeset, not drawn in the scene. `artwork/studies/labels.html` sets the typed sheet, the index card, the guide tabs, the spines and the plates in the site's own faces and in TT2020 Style E, a second cut of the typewriter face kept in `artwork/type/` because only the objects use it. `artwork/studies/bake-labels.mjs` photographs that page into one WebP sheet per object in `site/assets/developer/`. It also writes `artwork/studies/labels.json`: where each label sits, the line and letter pitch of the typed sheet, which the typewriter types to, and a digest of each sheet. The digest goes into the sheet's address, so a new sheet is never read from an old cache. The spines carry the names of fifteen neighbouring skills from the library, in folder order. `artwork/studies/shelf.js` lists them with the length of each one's `SKILL.md`, which sets how thick its manual is, and the number of files in its folder, which sets how tall it stands.
+The solid parts are modelled in SolidCraft, not put together from boxes in code: the typewriter's pressed shell, its microphone and its badge, the card tray with its label holder and cup pull, the book trough with its brackets, rods and carriage. Each object is one design in millimetres. The scripts in `artwork/studies/solids/scripts/` rebuild the three designs through SolidCraft's command-line helper and hold every size as a named constant. They write `artwork/studies/solids/<object>.glb`, in which every body is named `<group>.<part>.<finish>`: what it moves with, what it is, and which of the page's materials it takes. `artwork/studies/pack-solids.mjs` welds each body, works out normals that keep a flat face flat and a fillet smooth, and writes the numbers as small integers, one module per object in `site/assets/developer/`. `artwork/studies/solids.json` records a digest of each. What is paper or glass is still built in code: the sheet, the cards and guide tabs, the meter's needle and window, the lamp.
 
-With Playwright available, rebuild in this order. The bake reads the repository directly; the render needs the site served locally.
+Two of the finishes are tiles made in MaterialCraft and laid on as normal maps: wrinkle enamel on the typewriter and hammertone on the painted steel of the tray and the trough. `artwork/studies/finishes/build_finishes.py` rebuilds the tiles, and `artwork/studies/bake-finishes.mjs` cuts them down to the size they are seen at.
+
+Every word on the objects is typeset, not drawn in the scene. `artwork/studies/labels.html` sets the typed sheet, the index card, the guide tabs, the spines and the plates in the site's own faces, in TT2020 Style E, a second cut of the typewriter face kept in `artwork/type/` because only the objects use it, and in the railway lettering described under Type. `artwork/studies/bake-labels.mjs` photographs that page into one WebP sheet per object in `site/assets/developer/`. It also writes `artwork/studies/labels.json`: where each label sits, the line and letter pitch of the typed sheet, which the typewriter types to, and a digest of each sheet. A digest goes into the address of every sheet, tile and set of parts, so a new one is never read from an old cache. The spines carry the names of fifteen neighbouring skills from the library, in folder order. `artwork/studies/shelf.js` lists them with the length of each one's `SKILL.md`, which sets how thick its manual is, and the number of files in its folder, which sets how tall it stands.
+
+With Playwright available, rebuild in this order. The bakes and the packer read the repository directly; the render needs the site served locally.
 
 ```sh
+python3 artwork/studies/solids/scripts/build_voice.py   # after changing a design; also build_memory.py, build_skills.py
+node artwork/studies/pack-solids.mjs    # after a design changes; --list prints every body's box in millimetres
+node artwork/studies/bake-finishes.mjs  # after changing a finish tile
 node artwork/studies/bake-labels.mjs    # after changing labels.html or shelf.js
-node artwork/studies/build.mjs          # after changing any source or the labels
+node artwork/studies/build.mjs          # after changing any source, the labels, the finishes or the parts
 node artwork/studies/render-poses.mjs http://localhost:8000
 ```
 
-The last command redraws the six fallback WebP images from the same scene. Images are cached for a day, so raise the `?v=` number on their addresses in `site/index.html` and `site/404.html` when they change. The bake and the render accept the same `PLAYWRIGHT_MODULE` and `CHROME_BIN` environment variables as the studio capture tools.
+The design scripts need SolidCraft: set `SOLIDCRAFT_CLI` to its `solidcraft-cli`, or have it on the path. `build_finishes.py` finds MaterialCraft the same way through `MATERIALCRAFT_CLI`. Neither is needed to change the page: the models and tiles they produce are in the repository.
+
+The last command redraws the six fallback WebP images from the same scene. Images are cached for a day, so raise the `?v=` number on their addresses in `site/index.html` and `site/404.html` when they change. The bakes and the render accept the same `PLAYWRIGHT_MODULE` and `CHROME_BIN` environment variables as the studio capture tools.
 
 The controller in `site/project-studies.js` selects the visible study and respects reduced motion and data-saving preferences. It also times its own frames. If four in a row take longer than 50 ms, which is what happens when a browser has no graphics chip to draw on, it keeps to the stills for the rest of the visit, so the objects never cost the page its scrolling.
 
