@@ -29,25 +29,29 @@ function requestDraw() {
   if (!frame && !document.hidden && !still() && visible.size)
     frame = requestAnimationFrame(draw);
 }
-async function prepare() {
-  if (loading || studio || still()) return;
-  loading = true;
-  try {
-    const { createStudio } = await import("./assets/developer/study-engine.js");
-    if (still()) return;
-    studio = await createStudio();
-    studio.canvas.addEventListener("webglcontextlost", () => {
+function prepare() {
+  if (studio || still()) return Promise.resolve();
+  loading ??= (async () => {
+    try {
+      const { createStudio } = await import(
+        "./assets/developer/study-engine.js"
+      );
+      if (still()) return;
+      studio = await createStudio();
+      studio.canvas.addEventListener("webglcontextlost", () => {
+        failed = true;
+        releaseCanvas();
+      });
+    } catch {
+      // Both authored poses stay usable when the browser cannot allocate WebGL.
       failed = true;
       releaseCanvas();
-    });
-  } catch {
-    // Both authored poses stay usable when the browser cannot allocate WebGL.
-    failed = true;
-    releaseCanvas();
-  } finally {
-    loading = false;
-    requestDraw();
-  }
+    } finally {
+      loading = null;
+      requestDraw();
+    }
+  })();
+  return loading;
 }
 function draw(now) {
   frame = 0;
@@ -188,6 +192,35 @@ for (const figure of document.querySelectorAll("[data-project-study]")) {
     });
   }
 }
+// Start the engine and draw each object once, small, while the page is idle
+// after load. Compiling an object's shaders takes a long frame the first time
+// it is drawn; this keeps that frame off the scroll that first reveals it,
+// which on a phone is the first scroll of the visit.
+const whenIdle = () =>
+  new Promise((run) =>
+    window.requestIdleCallback
+      ? requestIdleCallback(run, { timeout: 2500 })
+      : setTimeout(run, 400),
+  );
+async function warmUp() {
+  await whenIdle();
+  await prepare();
+  for (const state of states.values()) {
+    await whenIdle();
+    if (!studio || failed) return;
+    try {
+      studio.draw(state.name, 0.15, 0, 96, 62);
+      // The canvas is shared: put back whatever a visible study was showing.
+      const shown = active?.drawn;
+      if (shown)
+        studio.draw(active.name, shown.phase, shown.turn, shown.w, shown.h);
+    } catch {
+      return;
+    }
+  }
+}
+if (document.readyState === "complete") void warmUp();
+else addEventListener("load", warmUp, { once: true });
 function updatePreference() {
   if (still()) releaseCanvas();
   else requestDraw();

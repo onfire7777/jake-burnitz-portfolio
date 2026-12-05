@@ -53,10 +53,10 @@
           >jb</a
         >
         <nav aria-label="Portfolio navigation">
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
+          <a href="#about"><span class="roll"><span>About</span></span></a>
+          <a href="#contact"><span class="roll"><span>Contact</span></span></a>
           <a href="https://github.com/onfire7777"
-            >GitHub <span aria-hidden="true">↗</span></a
+            ><span class="roll"><span>GitHub</span></span> <span class="arrow" aria-hidden="true"></span></a
           >
         </nav>
       </header>
@@ -64,9 +64,9 @@
         <section class="hero" id="opening" aria-labelledby="name">
           <p class="role">Independent software developer</p>
           <div class="nameplate">
-            <h1 id="name">
-              <span><span class="rise">Jake</span></span>
-              <span><span class="rise">Burnitz</span></span>
+            <h1 id="name" aria-label="Jake Burnitz">
+              <span aria-hidden="true"><span class="ch">J</span><span class="ch">a</span><span class="ch">k</span><span class="ch">e</span></span>
+              <span aria-hidden="true"><span class="ch">B</span><span class="ch">u</span><span class="ch">r</span><span class="ch">n</span><span class="ch">i</span><span class="ch">t</span><span class="ch">z</span></span>
             </h1>
             <figure class="art">
               <a class="art-link" href="#memory-test"
@@ -83,15 +83,15 @@
                     height="400"
                   ></canvas></span
                 ><span class="caption-type"
-                  >Recall my scroll fix <span aria-hidden="true">↘</span></span
+                  >Recall my scroll fix <span class="arrow se" aria-hidden="true"></span></span
                 ></a
               >
             </figure>
           </div>
           <div class="byline">
             <p class="intro" data-split>
-              I build voice assistants, memory systems, and tools that help AI agents
-              find the right skill for a job.
+              I build <em>voice assistants</em>, <em>memory systems</em>, and
+              <em>tools</em> that help AI agents find the right skill for a job.
             </p>
             <div class="ctas"><!-- component:work-link -->
 <a href="#selected" data-slot="button" data-variant="default" data-size="lg" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-10 rounded-md px-6 has-[&gt;svg]:px-4 primary-link interactive-work-link"><span class="work-link-face"><span class="work-link-dot" aria-hidden="true"></span><span class="work-link-label">Explore my work</span></span><span class="work-link-reveal" aria-hidden="true">Explore my work<span class="work-link-arrow">↓</span></span></a>
@@ -107,20 +107,20 @@
           <div class="features">
             <article class="feature feature-voice" aria-labelledby="project-voice">
               <div class="project-text" data-reveal>
-                <p class="kicker">
+                <p class="kicker" data-type>
                   <span class="index">01</span> Voice
                   <span aria-hidden="true">/</span> C++
                 </p>
-                <h3 id="project-voice" data-split>BurnOS</h3>
+                <h3 id="project-voice" data-split="chars">BurnOS</h3>
                 <p class="project-copy">
                   Speak a task on Windows. BurnOS can research it and turn the
                   findings into a brief or meeting agenda.
                 </p>
                 <div class="picture-links">
                   <a href="https://burnos.app/"
-                    >Visit BurnOS <span aria-hidden="true">↗</span></a
+                    ><span class="roll"><span>Visit BurnOS</span></span> <span class="arrow" aria-hidden="true"></span></a
                   ><a href="https://github.com/onfire7777/Burnos"
-                    >Source <span aria-hidden="true">↗</span></a
+                    ><span class="roll"><span>Source</span></span> <span class="arrow" aria-hidden="true"></span></a
                   >
                 </div>
               </div>
@@ -153,11 +153,11 @@
             </article>
             <article class="feature feature-memory" aria-labelledby="project-memory">
               <div class="project-text" data-reveal>
-                <p class="kicker">
+                <p class="kicker" data-type>
                   <span class="index">02</span> Memory
                   <span aria-hidden="true">/</span> Python
                 </p>
-                <h3 id="project-memory" data-split>Mnemosyne</h3>
+                <h3 id="project-memory" data-split="chars">Mnemosyne</h3>
                 <p class="project-copy">
                   Mnemosyne gives my coding assistant a memory across sessions.
                   When I revisit an old bug, I can ask what I changed and
@@ -165,9 +165,9 @@
                 </p>
                 <div class="picture-links">
                   <a href="https://github.com/onfire7777/Mnemosyne"
-                    >View repository <span aria-hidden="true">↗</span></a
+                    ><span class="roll"><span>View repository</span></span> <span class="arrow" aria-hidden="true"></span></a
                   ><a href="https://mnemetric.burnos.app/"
-                    >Mnemetric benchmarks <span aria-hidden="true">↗</span></a
+                    ><span class="roll"><span>Mnemetric benchmarks</span></span> <span class="arrow" aria-hidden="true"></span></a
                   >
                 </div>
               </div>
@@ -209,7 +209,7 @@
                       </p>
                       <a
                         href="https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69"
-                        >See the scroll fix on GitHub ↗</a
+                        >See the scroll fix on GitHub <span class="arrow" aria-hidden="true"></span></a
                       >
                     </div>
                   </details>
@@ -218,18 +218,18 @@
             </article>
             <article class="feature feature-skills" aria-labelledby="project-skills">
               <div class="project-text" data-reveal>
-                <p class="kicker">
+                <p class="kicker" data-type>
                   <span class="index">03</span> Developer tools
                   <span aria-hidden="true">/</span> Python
                 </p>
-                <h3 id="project-skills" data-split>Universal AI <span>Skills Library</span></h3>
+                <h3 id="project-skills" data-split="chars">Universal AI <span>Skills Library</span></h3>
                 <p class="project-copy">
                   Matches a task to reusable instructions and loads them into Codex,
                   Claude Code, or Cursor.
                 </p>
                 <div class="picture-links">
                   <a href="https://github.com/onfire7777/universal-ai-skills-library"
-                    >View repository <span aria-hidden="true">↗</span></a
+                    ><span class="roll"><span>View repository</span></span> <span class="arrow" aria-hidden="true"></span></a
                   >
                 </div>
               </div>
@@ -296,17 +296,17 @@
         <p class="closing-line" data-reveal data-split>
           Everything here is open source. Find me on
           <a href="https://github.com/onfire7777"
-            >GitHub <span aria-hidden="true">↗</span></a
+            >GitHub <span class="arrow" aria-hidden="true"></span></a
           >
         </p>
-        <p class="closing-name" data-reveal>
-          <span><span class="rise">Jake</span></span>
-          <span><span class="rise">Burnitz</span></span>
+        <p class="closing-name" role="img" aria-label="Jake Burnitz" data-reveal>
+          <span aria-hidden="true"><span class="ch">J</span><span class="ch">a</span><span class="ch">k</span><span class="ch">e</span></span>
+          <span aria-hidden="true"><span class="ch">B</span><span class="ch">u</span><span class="ch">r</span><span class="ch">n</span><span class="ch">i</span><span class="ch">t</span><span class="ch">z</span></span>
         </p>
         <div class="closing-foot">
         <div class="profile-controls">
           <a href="https://github.com/onfire7777/jake-burnitz-portfolio"
-            >Portfolio source <span aria-hidden="true">↗</span></a
+            >Portfolio source <span class="arrow" aria-hidden="true"></span></a
           >
           <details class="film-list" id="videos">
             <summary>Videos &amp; channels</summary>
@@ -317,17 +317,17 @@
                   data-film
                   data-video
                   href="https://www.youtube.com/watch?v=zH-5KSr86Ak"
-                  >BurnOS demo ↗</a
+                  >BurnOS demo <span class="arrow" aria-hidden="true"></span></a
                 >
               </li>
               <li>
                 <a href="https://www.youtube.com/@Jake_Burnitz" data-film
-                  >Personal YouTube ↗</a
+                  >Personal YouTube <span class="arrow" aria-hidden="true"></span></a
                 >
               </li>
               <li>
                 <a href="https://www.youtube.com/@burnfilmz1611" data-film
-                  >BurnFilmz ↗</a
+                  >BurnFilmz <span class="arrow" aria-hidden="true"></span></a
                 >
               </li>
               <li>
@@ -335,7 +335,7 @@
                   data-film
                   data-video
                   href="https://www.youtube.com/watch?v=l3USuXat848"
-                  >Ben Lang Luigi on the true church ↗</a
+                  >Ben Lang Luigi on the true church <span class="arrow" aria-hidden="true"></span></a
                 >
               </li>
               <li>
@@ -343,7 +343,7 @@
                   data-film
                   data-video
                   href="https://www.youtube.com/watch?v=cBh_aviTsvQ"
-                  >Redeemed Zoomer on evangelicalism ↗</a
+                  >Redeemed Zoomer on evangelicalism <span class="arrow" aria-hidden="true"></span></a
                 >
               </li>
               <li>
@@ -351,7 +351,7 @@
                   data-film
                   data-video
                   href="https://www.youtube.com/watch?v=wxgMktVsQOw"
-                  >In conversation with Mark Turnage ↗</a
+                  >In conversation with Mark Turnage <span class="arrow" aria-hidden="true"></span></a
                 >
               </li>
               <li>
@@ -359,7 +359,7 @@
                   data-film
                   data-video
                   href="https://www.youtube.com/watch?v=ZYwi4jgMHk8"
-                  >Why I spent $3,000 on self-help books ↗</a
+                  >Why I spent $3,000 on self-help books <span class="arrow" aria-hidden="true"></span></a
                 >
               </li>
             </ul>
@@ -373,7 +373,7 @@
             Analytics preferences
           </button>
         </div>
-          <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+          <a href="#top">Back to top <span class="arrow up" aria-hidden="true"></span></a>
         </div>
       </div>
     </footer>
@@ -394,7 +394,7 @@
           href="https://open.spotify.com/track/2Na0z2gfN67Rzf0vp74Wi3"
           target="_blank"
           rel="noopener"
-          >Open in Spotify ↗</a
+          >Open in Spotify <span class="arrow" aria-hidden="true"></span></a
         >
       </div>
     </aside>
@@ -404,7 +404,7 @@
         <form method="dialog"><button type="submit" autofocus>Close</button></form>
       </div>
       <div id="video-player"></div>
-      <a id="video-source" href="https://www.youtube.com/@Jake_Burnitz" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+      <a id="video-source" href="https://www.youtube.com/@Jake_Burnitz" target="_blank" rel="noopener">Watch on YouTube <span class="arrow" aria-hidden="true"></span></a>
     </dialog>
     <script type="module" src="./analytics/portfolio.js"></script>
   </body>
