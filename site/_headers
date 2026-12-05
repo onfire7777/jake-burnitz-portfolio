@@ -11,8 +11,13 @@
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+# The engine and its lighting are loaded by name, without a version, so they
+# must be checked on every visit. A header that two rules set is sent with
+# both values joined, so the day-long rule above is detached here first.
 /assets/engine/*
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 
 /assets/developer/study-engine.js
+  ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
