@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { studies, pool } from "./objects.js";
+import { studies, pool, coat } from "./objects.js";
+import { unpack } from "./solids.js";
 import layout from "./labels.json";
+import finishes from "./finishes.json";
+import packs from "./solids.json";
 
 export async function createStudio() {
   const renderer = new THREE.WebGLRenderer({
@@ -18,8 +21,10 @@ export async function createStudio() {
   renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
-  // The studio light, and the sheet of lettering each object carries.
-  const prints = {};
+  // The studio light, the finishes, and for each object the sheet of
+  // lettering it carries and its solid parts.
+  const prints = {},
+    solids = {};
   let texture;
   try {
     const loader = new THREE.TextureLoader(),
@@ -38,6 +43,22 @@ export async function createStudio() {
         map.colorSpace = THREE.SRGBColorSpace;
         map.anisotropy = sharp;
         prints[name] = map;
+      }),
+      ...Object.keys(finishes).map(async (name) => {
+        const map = await loader.loadAsync(
+          new URL("./finish-" + name + ".webp?v=" + finishes[name], import.meta.url).href,
+        );
+        map.anisotropy = sharp;
+        coat(name, map);
+      }),
+      ...Object.keys(studies).map(async (name) => {
+        const pack = await import(
+          new URL(
+            "./solids-" + name + ".js?v=" + packs[name].version,
+            import.meta.url,
+          ).href
+        );
+        solids[name] = pack.default;
       }),
     ]);
   } catch (error) {
@@ -90,7 +111,7 @@ export async function createStudio() {
     canvas,
     draw(name, phase, turn, w, h) {
       if (!inventory.has(name)) {
-        const study = studies[name](prints[name]);
+        const study = studies[name](prints[name], unpack(solids[name]));
         study.root.add(pool(study.shadow, study.shade));
         inventory.set(name, study);
       }

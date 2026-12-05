@@ -3,6 +3,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import layout from "./labels.json";
 import { shelf, chosen } from "./shelf.js";
+import { spread } from "./solids.js";
 
 // Three desk objects, one per project, each built around a piece of paper
 // that says what the project just did: a typewriter you talk to, a card index
@@ -23,7 +24,6 @@ const {
   BufferAttribute,
   BoxGeometry,
   CylinderGeometry,
-  TorusGeometry,
   SphereGeometry,
   PlaneGeometry,
   CanvasTexture,
@@ -68,22 +68,45 @@ function finish(material, metal = false) {
 const palette = {
   bone: finish(tint(0xe5ddc9, 0.04, 0.38)),
   ivory: finish(tint(0xf7efd9, 0.06, 0.31)),
-  // The typewriter's enamel: the pale green of a 1950s portable.
-  mint: finish(tint(0xb2cbb5, 0.06, 0.31)),
+  // The typewriter's enamel: the pale green of a 1950s portable. Its wrinkle
+  // is laid on by coat().
+  mint: tint(0xb2cbb5, 0.06, 0.31),
   // The stock the labels are printed on, so a card's edge matches its face.
   paper: tint(0xefe7d3, 0, 0.86),
   buff: tint(0xcbb588, 0, 0.84),
   copper: tint(0xc0784e, 0.85, 0.28),
   brass: tint(0xb7995a, 0.86, 0.27),
-  steel: finish(tint(0xb2b4aa, 0.84, 0.32), true),
+  // Turned and pressed steel is plain satin. The grain is kept for the one
+  // flat strip that is laid out along it, the scale bar: on a round part it
+  // would change direction from one side to the next.
+  steel: tint(0xb2b4aa, 0.84, 0.32),
+  brushed: finish(tint(0xb2b4aa, 0.84, 0.32), true),
   darkSteel: tint(0x606963, 0.76, 0.44),
   teal: tint(0x1f5a53, 0.1, 0.5),
   rubber: tint(0x2b302c, 0.02, 0.7),
+  // Polished plating on the raised letters of a badge, and the black
+  // moulding of a knob.
+  chrome: tint(0xd9dcd6, 1, 0.12),
+  bakelite: tint(0x1d1f1e, 0, 0.24),
   cloth: [0xd8ceb7, 0x86927f, 0x3e4440, 0xc4b08a].map((color) =>
     tint(color, 0, 0.9),
   ),
   oxblood: tint(0x7a1d2c, 0, 0.82),
 };
+palette.cloth.forEach((cloth, i) => (palette["cloth" + i] = cloth));
+
+// Two finishes are tiles made in MaterialCraft and laid on as normal maps:
+// the typewriter's enamel is a wrinkle finish, and the painted steel of the
+// tray and the trough is hammertone. For each: the material that takes it,
+// the size of one tile in the scene, and how deep it is pressed.
+const coats = { wrinkle: ["mint", 0.4, 0.35], hammertone: ["teal", 0.6, 0.35] };
+export function coat(name, map) {
+  const [material, tile, depth] = coats[name];
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.setScalar(1 / (spread * tile));
+  palette[material].normalMap = map;
+  palette[material].normalScale.setScalar(depth);
+}
 
 // A pool of shade for the sheet under a footprint, in a deep tone of that
 // sheet: a wide soft one, and a tight dark one where the object stands.
@@ -153,18 +176,6 @@ function rod(parent, r, length, x, y, z, material, sides = 24) {
   mesh.rotation.z = Math.PI / 2;
   return mesh;
 }
-function ring(parent, r, thickness, x, y, z, material) {
-  const mesh = part(
-    parent,
-    new TorusGeometry(r, thickness, 8, 40),
-    material,
-    x,
-    y,
-    z,
-  );
-  mesh.rotation.x = Math.PI / 2;
-  return mesh;
-}
 // Group static geometry by finish. A shelf of books or a grille of eighty
 // holes costs one draw call per finish, while the parts that move stay
 // independent.
@@ -227,17 +238,6 @@ function label(parent, print, name, wide, x, y, z) {
   mesh.castShadow = false;
   return mesh;
 }
-// A brass holder around a label insert, in the plane the label lies in.
-function holder(parent, wide, tall, x, y, z, bar = 0.035) {
-  const frame = new Group();
-  frame.position.set(x, y, z);
-  parent.add(frame);
-  for (const side of [-1, 1]) {
-    box(frame, wide, bar, 0.03, 0, (side * (tall - bar)) / 2, 0, palette.brass, 0.01);
-    box(frame, bar, tall, 0.03, (side * (wide - bar)) / 2, 0, 0, palette.brass, 0.01);
-  }
-  return frame;
-}
 // Move a frame's parts into its parent so they can be batched with it.
 function settle(frame) {
   const parent = frame.parent;
@@ -250,73 +250,49 @@ function settle(frame) {
   }
   parent.remove(frame);
 }
+// The solid parts are modelled in SolidCraft, each in its place on the object
+// and named for the group it moves with and the finish it takes (see
+// pack-solids.mjs). `mount` hands one group to the node that carries it:
+// `origin` is the node whose frame the parts were modelled in, and the node
+// may stand anywhere in it.
+const moved = new Matrix4();
+function mount(solids, group, node, origin = node) {
+  node.updateWorldMatrix(true, false);
+  origin.updateWorldMatrix(true, false);
+  moved.copy(node.matrixWorld).invert().multiply(origin.matrixWorld);
+  for (const solid of solids)
+    if (solid.group === group)
+      part(node, solid.geometry.applyMatrix4(moved), palette[solid.finish]);
+}
 
 // BurnOS. A typewriter with a microphone where the keys would be: you talk,
 // it types. The sheet in it is the brief from the sentence beside it.
-function voice(map) {
+function voice(map, solids) {
   const print = printed(map, layout.voice),
     root = new Group(),
     body = new Group();
   root.add(body);
-  for (const x of [-1.95, 1.95])
-    for (const z of [-0.98, 1.02])
-      post(body, 0.14, 0.07, x, 0.035, z, palette.rubber);
-  box(body, 4.68, 0.1, 2.66, 0, 0.115, 0.01, palette.darkSteel, 0.045);
-  // A low deck in front, the carriage housing behind it.
-  box(body, 4.56, 0.37, 1.62, 0, 0.345, 0.48, palette.mint, 0.05);
-  box(body, 4.56, 0.82, 1.08, 0, 0.57, -0.72, palette.mint, 0.06);
+  // What does not move is solid: the pressed, enamelled shell on its base pan
+  // and feet, a low deck in front and the carriage housing behind, with the
+  // well the platen lies in; the paper table and its wire; the microphone in
+  // its yoke; the name and the rating plate on the front.
+  mount(solids, "body", body);
+  mount(solids, "stand", body);
   const deck = 0.53,
     front = 1.29,
     axis = { y: 1.09, z: -0.72, r: 0.26 };
-  box(body, 4.06, 0.016, 0.72, 0, 0.984, axis.z, palette.rubber, 0.006);
-  for (const side of [-1, 1])
-    box(body, 0.1, 0.42, 0.58, side * 2.1, 1.1, axis.z, palette.darkSteel, 0.04);
 
   // The platen and its two knobs turn as the paper feeds.
   const roller = new Group();
   roller.position.set(0, axis.y, axis.z);
   root.add(roller);
-  rod(roller, axis.r, 3.9, 0, 0, 0, palette.rubber, 48);
-  for (const side of [-1, 1]) {
-    rod(roller, 0.2, 0.05, side * 1.98, 0, 0, palette.steel, 32);
-    rod(roller, 0.045, 0.6, side * 2.28, 0, 0, palette.steel).castShadow = false;
-    rod(roller, 0.23, 0.2, side * 2.56, 0, 0, palette.darkSteel, 32).castShadow = false;
-    rod(roller, 0.15, 0.03, side * 2.672, 0, 0, palette.brass, 32).castShadow = false;
-    for (let i = 0; i < 18; i++) {
-      const turn = (i / 18) * Math.PI * 2,
-        grip = box(
-          roller,
-          0.19,
-          0.034,
-          0.034,
-          side * 2.56,
-          0.232 * Math.cos(turn),
-          0.232 * Math.sin(turn),
-          palette.darkSteel,
-          0.01,
-        );
-      grip.rotation.x = turn;
-      grip.castShadow = false;
-    }
-  }
+  mount(solids, "roller", roller, root);
   batch(roller);
 
-  // The paper rest the sheet leans on, with its wire support, and the sheet
-  // itself. It is one strip: it rides over the platen, turns behind it and
-  // stands up.
+  // The sheet is one strip: it rides over the platen, turns behind it and
+  // stands up against the paper table, which leans back by `lean`.
   const lean = 0.24,
-    rest = new Group();
-  rest.position.set(0, 0.98, -1.035);
-  rest.rotation.x = -lean;
-  body.add(rest);
-  box(rest, 3.5, 0.52, 0.05, 0, 0.26, 0, palette.darkSteel, 0.024);
-  for (const side of [-1, 1]) {
-    post(rest, 0.018, 0.74, side * 0.82, 0.73, -0.034, palette.steel, 0.018, 12);
-    part(rest, new SphereGeometry(0.018, 12, 8), palette.steel, side * 0.82, 1.1, -0.034);
-  }
-  rod(rest, 0.018, 1.64, 0, 1.1, -0.034, palette.steel, 12);
-  settle(rest);
-  const sheet = region(print, "sheet"),
+    sheet = region(print, "sheet"),
     // The artwork is 2.6 wide; below it the paper is blank.
     wide = 2.6,
     long = wide * sheet.shape,
@@ -419,13 +395,18 @@ function voice(map) {
   guide.position.set(0, axis.y + 0.31 * Math.sin(0.38), axis.z + 0.31 * Math.cos(0.38));
   guide.rotation.x = -0.38;
   body.add(guide);
-  box(guide, 4.12, 0.13, 0.03, 0, 0, -0.017, palette.steel, 0.012);
+  box(guide, 4.12, 0.13, 0.03, 0, 0, -0.017, palette.brushed, 0.012);
   label(guide, print, "scale", 3.3, 0, 0, 0.001);
   settle(guide);
   const bail = { y: axis.y + 0.31 * Math.sin(1.78), z: axis.z + 0.31 * Math.cos(1.78) };
   rod(body, 0.02, 4.12, 0, bail.y, bail.z, palette.steel, 12);
   for (const x of [-0.8, 0.8])
     rod(body, 0.062, 0.15, x, bail.y, bail.z, palette.rubber);
+  // The type guide rides the scale and travels with the line being typed.
+  const carrier = new Group();
+  root.add(carrier);
+  mount(solids, "carrier", carrier);
+  batch(carrier);
 
   // Where the keys would be: a speaker to answer through, a meter that shows
   // it is listening, and the microphone.
@@ -437,91 +418,36 @@ function voice(map) {
       if (Math.hypot(x, z) < 0.475)
         post(body, 0.029, 0.012, speaker.x + x, deck + 0.001, speaker.z + z, palette.rubber, 0.029, 10);
     }
-  ring(body, 0.58, 0.012, speaker.x, deck + 0.004, speaker.z, palette.copper);
-
-  const slope = { wide: 1.12, deep: 0.74, tall: 0.4, x: 0.03, back: 0.12 },
-    profile = new Shape();
-  profile.moveTo(0, 0);
-  profile.lineTo(slope.deep, 0);
-  profile.lineTo(0, slope.tall);
-  profile.closePath();
-  const binnacle = new ExtrudeGeometry(profile, {
-    depth: slope.wide - 0.06,
-    bevelEnabled: true,
-    bevelSegments: 3,
-    bevelSize: 0.03,
-    bevelThickness: 0.03,
-  });
-  binnacle.translate(0, 0, -(slope.wide - 0.06) / 2);
-  binnacle.rotateY(-Math.PI / 2);
-  part(body, binnacle, palette.mint, slope.x, deck - 0.02, slope.back);
-  const tilt = Math.atan2(slope.tall, slope.deep),
-    meter = new Group();
-  meter.position.set(
-    slope.x,
-    deck - 0.02 + slope.tall / 2 + 0.03 * Math.cos(tilt),
-    slope.back + slope.deep / 2 + 0.03 * Math.sin(tilt),
-  );
-  meter.rotation.x = tilt - Math.PI / 2;
+  // The meter stands in a case on the deck. Its dial lies at the bottom of
+  // the bezel's window, the needle turns over it about a point below the
+  // window, as on the artwork, and a pane of glass closes it. The group sits
+  // in the middle of the case's slanted face, x across it and y up it.
+  const meter = new Group();
+  meter.position.set(0.03, 0.736, 0.504);
+  meter.rotation.x = Math.atan2(0.4, 0.74) - Math.PI / 2;
   root.add(meter);
-  box(meter, 0.96, 0.6, 0.02, 0, 0, 0.004, palette.rubber, 0.03);
-  const dial = label(meter, print, "dial", 0.86, 0, 0, 0.016),
+  mount(solids, "meter", meter, root);
+  const dial = label(meter, print, "dial", 0.86, 0, 0, 0.005),
     dialTall = dial.geometry.parameters.height,
     hand = new Group();
-  // The needle turns about a point below the window, as on the artwork.
-  hand.position.set(0, -dialTall / 2 - (dialTall * 78) / 240, 0.022);
+  hand.position.set(0, -dialTall / 2 - (dialTall * 78) / 240, 0.014);
   meter.add(hand);
   box(hand, 0.011, 0.345, 0.005, 0, 0.345, 0, palette.rubber, 0.002);
+  part(
+    meter,
+    new PlaneGeometry(0.86, dialTall),
+    new MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.04,
+      transparent: true,
+      opacity: 0.16,
+      depthWrite: false,
+    }),
+    0,
+    0,
+    0.03,
+  ).castShadow = false;
   batch(meter);
-
-  const stand = new Group();
-  stand.position.set(1.5, deck, 0.58);
-  root.add(stand);
-  post(stand, 0.21, 0.05, 0, 0.025, 0, palette.brass, 0.23, 40);
-  post(stand, 0.115, 0.08, 0, 0.09, 0, palette.darkSteel, 0.14, 32);
-  const boom = new Group();
-  boom.position.y = 0.11;
-  boom.rotation.set(0.42, 0, -0.12);
-  stand.add(boom);
-  post(boom, 0.042, 0.32, 0, 0.16, 0, palette.steel);
-  post(boom, 0.16, 0.2, 0, 0.4, 0, palette.darkSteel, 0.07, 32);
-  const head = { y: 0.8, r: 0.36 };
-  part(boom, new SphereGeometry(head.r, 48, 32), palette.steel, 0, head.y, 0);
-  ring(boom, head.r + 0.004, 0.02, 0, head.y, 0, palette.copper);
-  // The grille: holes spread evenly over the ball, none under the band or
-  // the neck.
-  const holes = [],
-    turn = new Quaternion(),
-    up = new Vector3(0, 1, 0),
-    out = new Vector3(),
-    place = new Matrix4(),
-    unit = new Vector3(1, 1, 1);
-  for (let i = 0; i < 760; i++) {
-    const y = 1 - (2 * (i + 0.5)) / 760,
-      around = i * Math.PI * (3 - Math.sqrt(5)),
-      flat = Math.sqrt(1 - y * y);
-    if (y < -0.88 || Math.abs(y) < 0.085) continue;
-    holes.push([flat * Math.cos(around), y, flat * Math.sin(around)]);
-  }
-  const hole = new THREE.CircleGeometry(0.0155, 8);
-  hole.rotateX(-Math.PI / 2);
-  const grille = new InstancedMesh(hole, palette.rubber, holes.length);
-  holes.forEach((spot, i) => {
-    out.set(...spot);
-    turn.setFromUnitVectors(up, out);
-    place.compose(
-      out
-        .clone()
-        .multiplyScalar(head.r + 0.003)
-        .setY(out.y * (head.r + 0.003) + head.y),
-      turn,
-      unit,
-    );
-    grille.setMatrixAt(i, place);
-  });
-  boom.add(grille);
-  batch(boom);
-  batch(stand);
 
   // A pilot lamp in the blue of the orb BurnOS shows on the desktop.
   const lamp = new MeshStandardMaterial({
@@ -529,14 +455,10 @@ function voice(map) {
     emissive: 0x4a6bff,
     roughness: 0.25,
   });
-  post(body, 0.078, 0.03, 0.86, deck + 0.012, 1.02, palette.brass, 0.085, 28);
   part(root, new SphereGeometry(0.052, 20, 12), lamp, 0.86, deck + 0.03, 1.02)
     .scale.y = 0.62;
-  box(body, 1.06, 0.25, 0.014, -1.5, 0.345, front + 0.001, palette.bone, 0.006);
-  label(body, print, "badge", 0.84, -1.5, 0.345, front + 0.009);
-  for (const x of [-1.98, -1.02])
-    post(body, 0.02, 0.012, x, 0.345, front + 0.01, palette.brass).rotation.x =
-      Math.PI / 2;
+  // What a rating plate says, printed on the plate riveted to the front.
+  label(body, print, "plate", 0.7, 1.5, 0.345, front + 0.014);
   batch(body);
 
   const rowSpots = rise.geometry.attributes.position,
@@ -556,33 +478,36 @@ function voice(map) {
       let line = script[0][0],
         letters = 0,
         struck = base(line),
-        heard = 0;
+        heard = 0,
+        // How far back to the margin the type guide has returned after a line.
+        back = 1,
+        ended = 0;
       script.forEach(([index, from, to], i) => {
         if (amount < from) return;
         const next = script[i + 1];
+        ended = typing.lines[index];
         if (amount < to) {
           line = index;
-          letters = Math.floor(
-            (typing.lines[index] * (amount - from)) / (to - from) + 1e-6,
-          );
+          letters = Math.floor((ended * (amount - from)) / (to - from) + 1e-6);
           struck = base(index);
           heard = Math.min(1, (amount - from) / 0.025, (to - amount) / 0.025);
         } else if (next) {
           line = next[0];
           letters = 0;
-          struck =
-            base(index) +
-            (base(line) - base(index)) *
-              smooth(clamp((amount - to) / (next[1] - to)));
+          back = smooth(clamp((amount - to) / (next[1] - to)));
+          struck = base(index) + (base(line) - base(index)) * back;
         } else {
+          const wind = clamp((amount - wound.from) / (1 - wound.from));
           line = index + 1;
           letters = 0;
+          back = smooth(clamp(4 * wind));
           struck =
-            base(index) +
-            (wound.struck - base(index)) *
-              (1 - (1 - clamp((amount - wound.from) / (1 - wound.from))) ** 2);
+            base(index) + (wound.struck - base(index)) * (1 - (1 - wind) ** 2);
         }
       });
+      carrier.position.x = letters
+        ? column(letters)
+        : column(ended) + (column(0) - column(ended)) * back;
       const feed = standing(struck);
       roller.rotation.x = -struck / axis.r;
       // The standing part of the sheet, with the slight backward bow a page
@@ -622,54 +547,25 @@ function voice(map) {
 
 // Mnemosyne. A card index: everything it was told is filed as evidence, and
 // a question brings one card up with its source on it.
-function memory(map) {
+function memory(map, solids) {
   const print = printed(map, layout.memory),
     root = new Group(),
     tray = new Group();
   root.add(tray);
-  const wide = 2.5,
-    deep = 2.9,
-    wall = 0.07,
-    tall = 0.84,
-    floor = 0.13,
-    front = deep / 2;
-  box(tray, wide - 0.14, 0.05, deep - 0.14, 0, 0.035, 0, palette.rubber, 0.02);
-  box(tray, wide, 0.07, deep, 0, 0.095, 0, palette.teal, 0.03);
-  for (const side of [-1, 1]) {
-    box(tray, wall, tall, deep, (side * (wide - wall)) / 2, 0.06 + tall / 2, 0, palette.teal, 0.03);
-    box(tray, wide, tall, wall, 0, 0.06 + tall / 2, (side * (deep - wall)) / 2, palette.teal, 0.03);
-  }
-  // The front carries what every card drawer carries: a label in a brass
-  // holder and a pull.
-  settle(holder(tray, 1.34, 0.44, 0, 0.56, front + 0.012));
-  label(tray, print, "drawer", 1.26, 0, 0.56, front + 0.004);
-  const pull = part(
-    tray,
-    new TorusGeometry(0.17, 0.03, 10, 28, Math.PI),
-    palette.brass,
-    0,
-    0.2,
-    front,
-  );
-  pull.rotation.x = Math.PI / 2;
-  for (const x of [-0.17, 0.17]) {
-    const boss = post(tray, 0.052, 0.03, x, 0.2, front + 0.012, palette.brass);
-    boss.rotation.x = Math.PI / 2;
-  }
-  // The follower block the cards lean against.
+  // The tray is a solid: a pressed steel shell with a rolled rim, and on its
+  // front what every card drawer carries, a label in a brass holder and a
+  // pull. Inside, the follower the cards lean on and the rail it slides on.
+  mount(solids, "tray", tray);
+  const floor = 0.13,
+    front = 1.45;
+  // The label lies on the front, behind the lips of its holder.
+  label(tray, print, "drawer", 1.26, 0, 0.6, front + 0.004);
+  batch(tray);
+  // The cards lean back with the follower, from just behind the front wall.
   const rest = -0.17,
     pitch = 0.046,
     first = 0.98,
-    slots = 42,
-    block = box(tray, 2.1, 1.02, 0.04, 0, 0, 0, palette.steel, 0.015);
-  block.position.set(
-    0,
-    floor + 0.51 * Math.cos(rest),
-    first - slots * pitch - 0.03 + 0.51 * Math.sin(rest),
-  );
-  block.rotation.x = rest;
-  box(tray, 0.7, 0.1, 0.34, 0, floor + 0.05, first - slots * pitch - 0.2, palette.darkSteel, 0.03);
-  batch(tray);
+    slots = 42;
 
   // Forty-two slots: four guides, the card the answer is on, and the rest.
   const guides = [
@@ -787,54 +683,42 @@ function memory(map) {
 // The Universal AI Skills Library. One shelf of it, with the real names on
 // the spines, and the router on a rail above: it runs to the one manual the
 // task needs, and that one comes out.
-function skills(map) {
+function skills(map, solids) {
   const print = printed(map, layout.skills),
     root = new Group(),
     unit = new Group(),
-    frame = new Group();
+    frame = new Group(),
+    stack = new Group(),
+    pulled = new Group(),
+    carriage = new Group();
   unit.position.z = 0.2;
   root.add(unit);
-  unit.add(frame);
+  unit.add(frame, stack, pulled, carriage);
   const floor = 0.06,
     top = 1.68,
-    end = 1.88,
-    deep = 0.96;
-  // A book trough in enamelled sheet steel: a base, a back and two ends.
-  box(frame, 2 * end + 0.06, floor, 1.15, 0, floor / 2, -0.475, palette.teal, 0.02);
-  box(frame, 2 * end + 0.06, top, 0.06, 0, top / 2, -1.02, palette.teal, 0.02);
-  for (const side of [-1, 1])
-    box(frame, 0.06, top, 1.15, side * end, top / 2, -0.475, palette.teal, 0.02);
+    end = 1.91,
+    deep = 0.96,
+    rail = top + 0.13;
+  // A book trough folded from enamelled sheet steel, its ends swept like
+  // bookends; two rods across the top on cast brackets; and the range this
+  // shelf holds in a label holder on the right end.
+  mount(solids, "frame", frame, unit);
+  label(frame, print, "range", 0.64, end + 0.004, 1.32, -0.475).rotation.y =
+    Math.PI / 2;
+  batch(frame);
 
-  // A manual is two boards, a spine and a block of pages.
-  const board = 0.02;
-  function manual(parent, x, y, z, thick, tall, cloth) {
-    for (const side of [-1, 1])
-      box(parent, board, tall, deep, x + (side * (thick - board)) / 2, y + tall / 2, z, cloth, 0.008);
-    box(parent, thick, tall, board, x, y + tall / 2, z + (deep - board) / 2, cloth, 0.008);
-    box(
-      parent,
-      thick - 2 * board,
-      tall - 0.05,
-      deep - board - 0.03,
-      x,
-      y + (tall - 0.05) / 2 + 0.012,
-      z + (0.03 - board) / 2,
-      palette.paper,
-      0.004,
-    );
-  }
+  // Fifteen cloth-bound manuals: boards, a spine with its hinge grooves and a
+  // block of pages. Their thickness and height come from the skills they
+  // stand for (see shelf.js), and so does where each label sits.
+  mount(solids, "stack", stack, unit);
+  mount(solids, "pulled", pulled);
   const gap = 0.014,
     widths = shelf.map(([, lines]) => 0.15 + 0.0003 * lines),
     fit = (3.6 - gap * (shelf.length - 1)) / widths.reduce((a, b) => a + b),
-    // Bone, sage, charcoal and tan cloth, so that no two neighbours match.
-    cloths = [0, 1, 2, 3, 0, 1, 0, 0, 3, 2, 0, 1, 3, 0, 2],
-    stack = new Group(),
-    pulled = new Group(),
     target = {},
     // A spine label starts just above the foot of the manual.
     spine = { wide: 0.143, foot: 0.07 };
   spine.tall = spine.wide * region(print, "spine-" + chosen).shape;
-  unit.add(stack, pulled);
   let x = -1.8;
   shelf.forEach(([name, , files], i) => {
     const thick = widths[i] * fit,
@@ -842,50 +726,26 @@ function skills(map) {
       at = x + thick / 2,
       mark = spine.foot + spine.tall / 2;
     x += thick + gap;
-    if (name === chosen) {
-      Object.assign(target, { x: at, thick, tall });
-      manual(pulled, 0, -tall / 2, 0, thick, tall, palette.oxblood);
-      label(pulled, print, "spine-" + name, spine.wide, 0, mark - tall / 2, deep / 2 + 0.002);
-      label(pulled, print, "cover", 0.83, thick / 2 + 0.002, 0, 0).rotation.y =
-        Math.PI / 2;
-      batch(pulled);
-      target.shade = pool([thick, deep], 0x5a3a04);
-      target.shade.position.set(0, 0.004 - tall / 2, 0);
-      pulled.add(target.shade);
-      return;
-    }
-    manual(stack, at, floor, -deep / 2, thick, tall, palette.cloth[cloths[i]]);
-    label(stack, print, "spine-" + name, spine.wide, at, floor + mark, 0.002);
+    if (name !== chosen)
+      return label(stack, print, "spine-" + name, spine.wide, at, floor + mark, 0.002);
+    // The one that comes out is modelled about its own middle.
+    Object.assign(target, { x: at, thick, tall });
+    label(pulled, print, "spine-" + name, spine.wide, 0, mark - tall / 2, deep / 2 + 0.002);
+    label(pulled, print, "cover", 0.83, thick / 2 + 0.002, 0, 0).rotation.y =
+      Math.PI / 2;
+    batch(pulled);
+    target.shade = pool([thick, deep], 0x5a3a04);
+    target.shade.position.set(0, 0.004 - tall / 2, 0);
+    pulled.add(target.shade);
   });
   batch(stack);
 
-  // The rail, and the range this shelf holds on the end of the case.
-  const rail = top + 0.13;
-  for (const side of [-1, 1]) {
-    post(frame, 0.026, 0.1, side * end, top + 0.05, -0.02, palette.darkSteel, 0.026, 16);
-    box(frame, 0.07, 0.085, 0.24, side * end, rail, -0.02, palette.darkSteel, 0.018);
-    for (const z of [-0.09, 0.05])
-      rod(frame, 0.034, 0.02, side * (end + 0.045), rail, z, palette.brass, 16);
-  }
-  for (const z of [-0.09, 0.05]) rod(frame, 0.024, 2 * end, 0, rail, z, palette.steel, 16);
-  const plate = holder(frame, 0.7, 0.24, end + 0.04, 1.32, -0.475, 0.03);
-  label(plate, print, "range", 0.64, 0, 0, -0.008);
-  plate.rotation.y = Math.PI / 2;
-  settle(plate);
-  batch(frame);
-
-  const carriage = new Group();
+  // The router rides the rods: an enamelled block on four brass bushings,
+  // with its name in a holder, a thumb screw on top, and the pointer that
+  // comes to rest over one spine.
   carriage.position.set(0, rail, -0.02);
-  unit.add(carriage);
-  box(carriage, 0.74, 0.24, 0.36, 0, 0, 0, palette.ivory, 0.04);
-  label(carriage, print, "router", 0.6, 0, 0, 0.1815);
-  settle(holder(carriage, 0.65, 0.185, 0, 0, 0.186, 0.022));
-  post(carriage, 0.075, 0.07, 0, 0.155, 0, palette.brass, 0.075, 28);
-  post(carriage, 0.05, 0.03, 0, 0.205, 0, palette.brass, 0.062, 28);
-  // The pointer that comes to rest over one spine.
-  box(carriage, 0.03, 0.21, 0.012, 0, -0.215, 0.17, palette.brass, 0.004);
-  const tip = box(carriage, 0.05, 0.05, 0.012, 0, -0.325, 0.17, palette.brass, 0.003);
-  tip.rotation.z = Math.PI / 4;
+  mount(solids, "carriage", carriage, unit);
+  label(carriage, print, "router", 0.6, 0, 0, 0.184);
   batch(carriage);
   return {
     root,
