@@ -1020,9 +1020,12 @@ body > .masthead {
     padding-top: 12px;
     border-top: 1px solid var(--line);
   }
+  /* 44px for a thumb. The negative margin gives back what the padding
+     adds, so the row stays the height it was. */
   .masthead nav a,
   .sound-toggle {
-    padding: 6px 0;
+    padding: 10.5px 0;
+    margin: -4.5px 0;
   }
   .plate,
   .films,
@@ -1159,6 +1162,16 @@ body > .masthead {
   }
   .facts > div {
     padding: 0.8rem 0;
+  }
+  /* A row of facts that holds a link can be pressed anywhere along it:
+     the link lays an empty box over the whole row. */
+  .facts > div {
+    position: relative;
+  }
+  .facts dd a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
   .links {
     margin-top: 14px;
