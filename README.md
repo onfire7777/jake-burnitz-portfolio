@@ -1,6 +1,6 @@
 # Jake Burnitz Portfolio
 
-The source for [jakeburnitz.me](https://jakeburnitz.me/), Jake Burnitz’s software developer portfolio. The homepage presents BurnOS, Mnemosyne, and the Universal AI Skills Library, each with an interactive 3D study and the sentence you would give it. Pressing the sentence moves the object and shows what comes back. The Mnemosyne study recalls a change to scrolling on an earlier version of the portfolio and links to [the original commit](https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69). His films follow the projects.
+The source for [jakeburnitz.me](https://jakeburnitz.me/), Jake Burnitz’s software developer portfolio. The homepage presents BurnOS, Mnemosyne, and the Universal AI Skills Library, each with an interactive 3D study and the sentence you would give it. Pressing the sentence moves the object and shows what comes back. The Mnemosyne study recalls a change to scrolling on an earlier version of the portfolio and links to [the original commit](https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69). His films follow the projects. Each section is a sheet of its own colour (BurnOS takes the blue of its orb), and on scroll each sheet slides over the one before it.
 
 ## Preview locally
 
@@ -16,7 +16,7 @@ Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and
 
 ## Edit and deploy
 
-Edit project copy and links in `site/index.html` and layout in `site/developer.css`. `site/developer.js` opens videos in a dialog. The soundtrack uses `site/developer-music.js`. Cloudflare routing and static assets are configured in `wrangler.toml`.
+Edit project copy and links in `site/index.html` and layout in `site/developer.css`, where each sheet sets its own colours near the top of the file. `site/developer.js` opens videos in a dialog and measures the sheets so they can stick; the sticking, the shade on a covered sheet, the rising titles and the drawn rules are CSS, tied to native scroll and limited to transforms and opacity. Reduced motion turns all of it off and leaves a plain page. The soundtrack uses `site/developer-music.js`. Cloudflare routing and static assets are configured in `wrangler.toml`.
 
 To publish changes from an authorized Cloudflare account:
 
