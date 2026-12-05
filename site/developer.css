@@ -168,7 +168,6 @@ code {
 }
 .sound.is-playing .vinyl {
   border-style: dashed;
-  animation: turn 2.4s linear infinite;
 }
 .sound-panel {
   position: absolute;
@@ -373,7 +372,6 @@ code {
   border-left: 0.62em solid currentColor;
   border-top: 0.38em solid transparent;
   border-bottom: 0.38em solid transparent;
-  transition: transform 0.25s var(--ease);
 }
 .ask summary:hover .verb::before {
   transform: translateX(3px);
@@ -487,6 +485,12 @@ code.said {
       animation-duration: 2.6s;
       animation-delay: 1.15s;
     }
+  }
+  .sound.is-playing .vinyl {
+    animation: turn 2.4s linear infinite;
+  }
+  .verb::before {
+    transition: transform 0.25s var(--ease);
   }
   #name i {
     animation: signal 0.8s var(--ease) both;
