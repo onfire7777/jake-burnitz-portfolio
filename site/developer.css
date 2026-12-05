@@ -106,6 +106,10 @@ body {
   background: var(--accent);
   color: var(--deep);
 }
+/* Running text never ends a paragraph on one short word. */
+p {
+  text-wrap: pretty;
+}
 h1,
 h2,
 p,
