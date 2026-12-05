@@ -1020,6 +1020,12 @@ body > .masthead {
     padding-top: 12px;
     border-top: 1px solid var(--line);
   }
+  /* Under about 350px the soundtrack button no longer fits beside the role
+     and takes a line of its own. It keeps to the right edge there, so its
+     panel, which hangs from that edge, opens inside the screen. */
+  .sound {
+    margin-left: auto;
+  }
   /* 44px for a thumb. The negative margin gives back what the padding
      adds, so the row stays the height it was. */
   .masthead nav a,
