@@ -1,33 +1,7 @@
 import * as THREE from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { studies } from "./objects.js";
-
-function contactShadow(width, depth) {
-  const tile = document.createElement("canvas");
-  tile.width = tile.height = 128;
-  const ctx = tile.getContext("2d"),
-    fade = ctx.createRadialGradient(64, 64, 4, 64, 64, 64);
-  fade.addColorStop(0, "rgba(57,45,32,.23)");
-  fade.addColorStop(0.5, "rgba(57,45,32,.15)");
-  fade.addColorStop(0.82, "rgba(57,45,32,.045)");
-  fade.addColorStop(1, "rgba(57,45,32,0)");
-  ctx.fillStyle = fade;
-  ctx.fillRect(0, 0, 128, 128);
-  const map = new THREE.CanvasTexture(tile);
-  map.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(width, depth),
-    new THREE.MeshBasicMaterial({
-      map,
-      transparent: true,
-      depthWrite: false,
-      toneMapped: false,
-    }),
-  );
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.position.y = 0.012;
-  return mesh;
-}
+import { studies, pool } from "./objects.js";
+import layout from "./labels.json";
 
 export async function createStudio() {
   const renderer = new THREE.WebGLRenderer({
@@ -41,14 +15,31 @@ export async function createStudio() {
   renderer.setClearColor(0, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.91;
+  renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.VSMShadowMap;
+  // The studio light, and the sheet of lettering each object carries.
+  const prints = {};
   let texture;
   try {
-    texture = await new HDRLoader().loadAsync(
-      new URL("../engine/studio-light.hdr", import.meta.url).href,
-    );
+    const loader = new THREE.TextureLoader(),
+      sharp = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    [texture] = await Promise.all([
+      new HDRLoader().loadAsync(
+        new URL("../engine/studio-light.hdr", import.meta.url).href,
+      ),
+      ...Object.keys(studies).map(async (name) => {
+        const map = await loader.loadAsync(
+          new URL(
+            "./labels-" + name + ".webp?v=" + layout[name].version,
+            import.meta.url,
+          ).href,
+        );
+        map.colorSpace = THREE.SRGBColorSpace;
+        map.anisotropy = sharp;
+        prints[name] = map;
+      }),
+    ]);
   } catch (error) {
     renderer.dispose();
     renderer.forceContextLoss();
@@ -61,11 +52,11 @@ export async function createStudio() {
   texture.dispose();
   const scene = new THREE.Scene();
   scene.environment = environment.texture;
-  scene.environmentIntensity = 1.09;
+  scene.environmentIntensity = 0.55;
   scene.environmentRotation.y = -0.6;
-  scene.add(new THREE.HemisphereLight(0xfffaed, 0xb8b0a0, 0.27));
-  const key = new THREE.DirectionalLight(0xfff2d9, 1.25);
-  key.position.set(-3.2, 9, 3);
+  scene.add(new THREE.HemisphereLight(0xfffaed, 0xb8b0a0, 0.16));
+  const key = new THREE.DirectionalLight(0xfff2d9, 2.4);
+  key.position.set(-4.2, 7, 5);
   key.castShadow = true;
   key.shadow.mapSize.set(768, 768);
   key.shadow.radius = 10;
@@ -82,16 +73,12 @@ export async function createStudio() {
   });
   key.shadow.camera.updateProjectionMatrix();
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xe6f1ed, 0.7);
+  const rim = new THREE.DirectionalLight(0xe6f1ed, 0.6);
   rim.position.set(4, 3, -4);
   scene.add(rim);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(18, 18),
-    new THREE.ShadowMaterial({
-      color: 0x4f4537,
-      opacity: 0.16,
-      depthWrite: false,
-    }),
+    new THREE.ShadowMaterial({ opacity: 0.42, depthWrite: false }),
   );
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
@@ -103,13 +90,8 @@ export async function createStudio() {
     canvas,
     draw(name, phase, turn, w, h) {
       if (!inventory.has(name)) {
-        const study = studies[name]();
-        study.root.add(
-          contactShadow(
-            name === "voice" ? 6.6 : 5.8,
-            name === "voice" ? 2.9 : 4.7,
-          ),
-        );
+        const study = studies[name](prints[name]);
+        study.root.add(pool(study.shadow, study.shade));
         inventory.set(name, study);
       }
       const study = inventory.get(name);
@@ -117,22 +99,25 @@ export async function createStudio() {
         if (active) scene.remove(active.root);
         active = study;
         scene.add(study.root);
+        floor.material.color.set(study.shade);
       }
       if (width !== w || height !== h) {
         width = w;
         height = h;
         renderer.setSize(w, h, false);
       }
-      study.pose(phase);
+      // A pose says how far the frame should have opened with it; without
+      // word from the pose, the frame follows the phase.
+      const open = study.pose(phase) ?? phase;
       study.root.rotation.y = turn;
-      const span = (study.size + (study.zoomOut || 0) * phase) / 2,
+      const span = (study.size + (study.zoomOut || 0) * open) / 2,
         shift = study.shift || 0;
       camera.left = (-span * w) / h + shift;
       camera.right = (span * w) / h + shift;
       camera.top = span;
       camera.bottom = -span;
       camera.position.set(...study.camera);
-      camera.lookAt(0, study.center + (study.follow || 0) * phase, 0);
+      camera.lookAt(0, study.center + (study.follow || 0) * open, 0);
       camera.updateProjectionMatrix();
       renderer.render(scene, camera);
     },

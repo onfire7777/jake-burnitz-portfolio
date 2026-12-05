@@ -1,6 +1,6 @@
 /
   Cache-Control: public, max-age=0, must-revalidate, no-transform
-  Link: </assets/type/jb-grotesk.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
+  Link: </assets/type/besley.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin, </assets/type/special-gothic.woff2>; rel=preload; as=font; type="font/woff2"; crossorigin
 
 /*
   X-Content-Type-Options: nosniff
