@@ -1,6 +1,6 @@
 # Jake Burnitz Portfolio
 
-The source for [jakeburnitz.me](https://jakeburnitz.me/), Jake Burnitz’s software developer portfolio. The homepage features BurnOS, Mnemosyne, and the Universal AI Skills Library through three interactive 3D studies. The Mnemosyne study recalls a change to scrolling on an earlier version of the portfolio and links to [the original commit](https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69). His films and channels sit in the footer.
+The source for [jakeburnitz.me](https://jakeburnitz.me/), Jake Burnitz’s software developer portfolio. The homepage presents BurnOS, Mnemosyne, and the Universal AI Skills Library, each with an interactive 3D study and the sentence you would give it. Pressing the sentence moves the object and shows what comes back. The Mnemosyne study recalls a change to scrolling on an earlier version of the portfolio and links to [the original commit](https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69). His films follow the projects.
 
 ## Preview locally
 
@@ -12,17 +12,21 @@ For an HTTP preview, run this command from the repository root:
 python3 -m http.server 8000 --directory site
 ```
 
-Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and artwork. The acoustic bar, evidence wafers, and routing switch respond to native scroll and keyboard-accessible controls. Reduced-motion and fallback modes show rendered poses of the same objects. The compact soundtrack loads Spotify after the initial render. The browser and Spotify determine autoplay and preview availability.
+Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and artwork. The acoustic bar, evidence wafers, and routing switch respond to native scroll and to the sentence beside each one, which is a native disclosure and works from the keyboard and without JavaScript. Reduced-motion and fallback modes show rendered poses of the same objects. The soundtrack in the masthead loads Spotify after the initial render. The browser and Spotify determine autoplay and preview availability.
 
 ## Edit and deploy
 
-Edit project copy and links in `site/index.html`, layout in `site/developer.css`, and the memory illustration in `site/developer.js`. The soundtrack uses `site/developer-music.js`. To regenerate the primary action after changing its component, run `npm run build:studio`. The shadcn/ui and 21st.dev component sources are documented in [control sources](artwork/components/SOURCES.md). Cloudflare routing and static assets are configured in `wrangler.toml`.
+Edit project copy and links in `site/index.html` and layout in `site/developer.css`. `site/developer.js` opens videos in a dialog. The soundtrack uses `site/developer-music.js`. Cloudflare routing and static assets are configured in `wrangler.toml`.
 
 To publish changes from an authorized Cloudflare account:
 
 ```sh
 npx wrangler deploy
 ```
+
+## Type
+
+The site is set in two open-source families from GitHub, both under the SIL Open Font License: [Mona Sans](https://github.com/github/mona-sans) for text and display, and [Monaspace Xenon](https://github.com/githubnext/monaspace) for commands and commit hashes. The files in `site/assets/type/` are Latin subsets. Because both licences reserve the font names, the subsets are renamed JB Grotesk and JB Mono, and each sits beside its licence.
 
 ## Project graphics
 
