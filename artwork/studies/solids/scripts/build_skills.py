@@ -4,10 +4,10 @@ mm; X right, Y away from the reader, Z up; desk Z 0; centred on X 0.
 """
 import json, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sc import SolidCraft, ROOT
+from sc import SolidCraft, ROOT, OUT_DIR, TYPE_DIR
 import glbwrite
 
-OUT = os.path.join(ROOT, "solids")
+OUT = OUT_DIR
 
 XE = 191            # outer face of each end
 TE = 5              # end / back wall thickness

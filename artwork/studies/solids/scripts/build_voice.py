@@ -4,24 +4,24 @@ mm; X right, Y away from the reader, Z up; desk Z 0; centred on X 0.
 """
 import json, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sc import SolidCraft, ROOT
+from sc import SolidCraft, ROOT, OUT_DIR, TYPE_DIR
 import glbwrite
 
-OUT = os.path.join(ROOT, "solids")
-FONTS = os.path.join(ROOT, "dafont")
-BADGE_FONT = os.path.join(FONTS, "tschichold", "files", "Tschichold Bold.ttf")
+OUT = OUT_DIR
+BADGE_FONT = os.path.join(TYPE_DIR, "Pr_IV_44_Ausg3.otf")     # Preussische IV 44 Ausgabe 3 (Peter Wiegel, CC BY 3.0 DE)
 
 # fixed points (brief section 5)
 AY, AZ = 72, 109        # platen axis
 DECK, HOUSE, FRONT = 53, 98, -129
 SX, SY0, SY1 = 228, -129, 126    # shell plan
 SPLIT = 18              # deck / housing
-BADGE_TEXT, BADGE_CAP, BADGE_X, BADGE_Z = "BurnOS", 12, -150, 34.5
-BADGE_SPACING = 0.0     # letter spacing in mm (set per face for the variants)
+BADGE_TEXT, BADGE_CAP, BADGE_X, BADGE_Z = "BurnOS", 14, -150, 34.5
+BADGE_SPACING = 0.5     # letter spacing in mm
+BADGE_MARGIN, BADGE_H = 13, 24   # field = word width + 2 x margin (whole mm), field height
 
 MESH_DEFAULTS = {"default_tol": 0.15, "default_cap": 1500}
 PLAN = {"body.shell.mint": (0.2, 9000), "body.base.darkSteel": (0.25, 1200), "roller.platen.rubber": (0.15, 1500),
-        "stand.capsule.steel": (0.12, 9000), "stand.core.rubber": (0.3, 600), "body.badge-relief.chrome": (0.03, 7000),
+        "stand.capsule.steel": (0.12, 9000), "stand.core.rubber": (0.3, 600), "body.badge-relief.ivory": (0.03, 7000),
         "body.badge-field.bakelite": (0.1, 200), "body.wire.steel": (0.15, 1200), "meter.bezel.rubber": (0.1, 900)}
 for sd in "lr":
     PLAN[f"roller.knob-{sd}.bakelite"] = (0.1, 2600)
@@ -245,28 +245,43 @@ def deck_parts(s):
     return names
 
 
-def badge(s, font=BADGE_FONT, spacing=None, prefix=""):
-    """Name badge on the front face: bakelite field + chrome border frame and letters, 0.8 proud of the field."""
-    F, R = "body.badge-field.bakelite", "body.badge-relief.chrome"
+def badge(s, font=BADGE_FONT, spacing=None, prefix="", cap=None, relief="body.badge-relief.ivory"):
+    """Name plate on the front face, like a locomotive plate: black bakelite field, raised ivory-enamel
+    frame and letters 0.8 proud of the field. The word is set first and measured; the field is the
+    word's width + 2 x BADGE_MARGIN rounded to a whole mm, BADGE_H high; the frame overhangs it 1 mm.
+    Returns ([field, relief], {"word_mm", "field_mm"})."""
+    F, R, T = "body.badge-field.bakelite", relief, "body.badge-letters"
     sp = BADGE_SPACING if spacing is None else spacing
     yb = FRONT + 0.5
-    s.ex("sketch.create", **plane([BADGE_X, yb, BADGE_Z], (1, 0, 0), (0, 0, 1), prefix + "BadgeField"))
-    s.ex("sketch.rectangle.rounded", p0=[-52, -11.5], p1=[52, 11.5], radius=1.0)
-    s.ex("sketch.finish")
-    s.ex("solid.extrude", sketch=prefix + "BadgeField", distance=1.5, body_name=F, name=prefix + "BadgeFieldSolid")
-    s.ex("sketch.create", **plane([BADGE_X, yb, BADGE_Z], (1, 0, 0), (0, 0, 1), prefix + "BadgeFrame"))
-    s.ex("sketch.rectangle.rounded", p0=[-53, -12.5], p1=[53, 12.5], radius=1.6)
-    s.ex("sketch.rectangle.rounded", p0=[-51.4, -10.9], p1=[51.4, 10.9], radius=0.4)
-    s.ex("sketch.finish")
-    s.ex("solid.extrude", sketch=prefix + "BadgeFrame", distance=2.3, body_name=R, name=prefix + "BadgeFrameSolid")
     s.ex("sketch.create", **plane([BADGE_X, FRONT - 0.7, BADGE_Z], (1, 0, 0), (0, 0, 1), prefix + "BadgeText"))
-    kw = dict(text=BADGE_TEXT, at=[0, 0], height=BADGE_CAP, font=font, align="center", vertical_align="middle")
+    kw = dict(text=BADGE_TEXT, at=[0, 0], height=cap or BADGE_CAP, font=font, align="center", vertical_align="middle")
     if sp:
         kw["letter_spacing"] = sp
     s.ex("sketch.text", **kw)
     s.ex("sketch.finish")
-    s.ex("solid.extrude", sketch=prefix + "BadgeText", distance=1.1, operation="join", targets=[R], name=prefix + "BadgeLetters")
-    return [F, R]
+    s.ex("solid.extrude", sketch=prefix + "BadgeText", distance=1.1, body_name=T, name=prefix + "BadgeLetters")
+    pieces = {k: v for k, v in s.bodies().items() if k == T or k.startswith(T + " (")}   # one body per glyph
+    bb = {"min": [min(v["bbox"]["min"][i] for v in pieces.values()) for i in range(3)],
+          "max": [max(v["bbox"]["max"][i] for v in pieces.values()) for i in range(3)]}
+    word = bb["max"][0] - bb["min"][0]
+    shift = BADGE_X - (bb["max"][0] + bb["min"][0]) / 2     # centre the inked word, not its advance widths
+    if abs(shift) > 0.01:
+        s.ex("solid.move", bodies=list(pieces), translate=[shift, 0, 0], name=prefix + "BadgeCentre")
+        bb["min"][0] += shift; bb["max"][0] += shift
+    W = float(round(word + 2 * BADGE_MARGIN))
+    s.ex("sketch.create", **plane([BADGE_X, yb, BADGE_Z], (1, 0, 0), (0, 0, 1), prefix + "BadgeField"))
+    s.ex("sketch.rectangle.rounded", p0=[-W / 2, -BADGE_H / 2], p1=[W / 2, BADGE_H / 2], radius=1.0)
+    s.ex("sketch.finish")
+    s.ex("solid.extrude", sketch=prefix + "BadgeField", distance=1.5, body_name=F, name=prefix + "BadgeFieldSolid")
+    s.ex("sketch.create", **plane([BADGE_X, yb, BADGE_Z], (1, 0, 0), (0, 0, 1), prefix + "BadgeFrame"))
+    s.ex("sketch.rectangle.rounded", p0=[-W / 2 - 1, -BADGE_H / 2 - 1], p1=[W / 2 + 1, BADGE_H / 2 + 1], radius=1.6)
+    s.ex("sketch.rectangle.rounded", p0=[-W / 2 + 0.6, -BADGE_H / 2 + 0.6], p1=[W / 2 - 0.6, BADGE_H / 2 - 0.6], radius=0.4)
+    s.ex("sketch.finish")
+    s.ex("solid.extrude", sketch=prefix + "BadgeFrame", distance=2.3, body_name=R, name=prefix + "BadgeFrameSolid")
+    s.ex("solid.combine", target=R, tools=list(pieces), operation="join", touching="one_body")
+    return [F, R], {"word_mm": round(word, 2), "word_centre_x": round((bb["max"][0] + bb["min"][0]) / 2, 2),
+                    "word_z": [round(bb["min"][2], 2), round(bb["max"][2], 2)], "field_mm": [W, BADGE_H],
+                    "frame_mm": [W + 2, BADGE_H + 2]}
 
 
 # ---------------------------------------------------------------- roller group
@@ -423,7 +438,10 @@ def stand(s):
 def main():
     with SolidCraft(log=os.path.join(OUT, "voice-build.log"), timeout=400) as s:
         s.call("new_design", name="voice")
-        names = base_and_feet(s) + shell(s) + endplates(s) + table_and_wire(s) + deck_parts(s) + badge(s)
+        bnames, binfo = badge(s)
+        print("badge", binfo)
+        json.dump(binfo, open(os.path.join(OUT, "voice-badge.json"), "w"), indent=1)
+        names = base_and_feet(s) + shell(s) + endplates(s) + table_and_wire(s) + deck_parts(s) + bnames
         names += roller(s) + carrier(s) + stand(s)
         s.ex("browser.visibility", visible=False, folder="sketches")
         for n in names:
@@ -434,7 +452,7 @@ def main():
         print("triangles", sum(v["triangles"] for v in rep.values()))
         s.call("export", path=os.path.join(OUT, "voice.step"))
         s.shot(os.path.join(OUT, "voice-view.png"), (540, -890, 610), (0, 0, 95), 1600, 1100, zoom=2.4)
-        s.shot(os.path.join(OUT, "voice-close.png"), (540, -890, 610), (110, -60, 90), 1600, 1100, zoom=5.5)
+        s.shot(os.path.join(OUT, "voice-close.png"), (540, -890, 610), (-140, -120, 45), 1600, 1100, zoom=7.5)  # front left, badge about a third of the width
 
 
 if __name__ == "__main__":
