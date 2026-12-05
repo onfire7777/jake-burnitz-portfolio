@@ -42,7 +42,7 @@ if (production && control) {
   document.addEventListener('click', event => {
     const el = event.target.closest?.('a,button,summary[data-study-control]');
     if (!el) return;
-    const section = el.closest('section[id],footer[id]')?.id || 'opening';
+    const section = el.closest('[data-section]')?.dataset.section || 'opening';
     if (el.matches('[data-video], [data-film][href*="watch?"]')) {
       track('portfolio_video_select', { video_id: new URL(el.href).searchParams.get('v'), section });
     } else if (el.matches('[data-study-control]')) {
@@ -65,10 +65,12 @@ if (production && control) {
   const sections = new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.isIntersecting && enabled) {
-        track('portfolio_section_view', { section: entry.target.id });
-        sections.unobserve(entry.target);
+        const section = entry.target.dataset.section;
+        track('portfolio_section_view', { section });
+        // The three project sheets share one section name: report it once.
+        document.querySelectorAll(`main [data-section="${section}"]`).forEach(same => sections.unobserve(same));
       }
     }
   }, { rootMargin: '0px 0px -20% 0px' });
-  document.querySelectorAll('main section[id]').forEach(section => sections.observe(section));
+  document.querySelectorAll('main [data-section]').forEach(section => sections.observe(section));
 }

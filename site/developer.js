@@ -1,6 +1,6 @@
-// The page works without this file. It adds two things: videos open in a
-// dialog instead of leaving the site, and a link straight to the Mnemosyne
-// answer opens it.
+// The page works without this file. It adds three things: videos open in a
+// dialog instead of leaving the site, a link straight to the Mnemosyne answer
+// opens it, and the coloured sheets slide over one another on scroll.
 
 function enableVideoPlayback() {
   const dialog = document.getElementById("video-dialog");
@@ -59,3 +59,66 @@ function openLinkedAnswer() {
 }
 openLinkedAnswer();
 addEventListener("hashchange", openLinkedAnswer);
+
+// Each sheet stops when its end reaches the bottom of the window, and the next
+// one slides over it. The sticking itself is CSS; this measures each sheet,
+// and puts a sheet back in its place once the reader is well past it, so that
+// find-in-page, links and the Tab key reach it where it really is.
+function stackSheets() {
+  const sheets = [...document.querySelectorAll("main > .sheet")];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  if (
+    sheets.length < 2 ||
+    !("ResizeObserver" in window) ||
+    !("IntersectionObserver" in window)
+  )
+    return;
+  const sizes = new ResizeObserver((entries) => {
+    for (const entry of entries)
+      entry.target.style.setProperty(
+        "--h",
+        entry.target.offsetHeight + "px",
+      );
+  });
+  // A sheet is "past" once the top of the next one is half a window above
+  // the top of the window: by then it has been fully covered for a while.
+  // The marker reaches from that top edge all the way up the page, so it is
+  // out of view exactly then, however the reader got there.
+  const edges = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const covered = entry.target.parentElement.previousElementSibling;
+        covered.classList.toggle("is-past", !entry.isIntersecting);
+        if (entry.isIntersecting) uncover(document.activeElement);
+      }
+    },
+    { rootMargin: "50% 0px 0px 0px" },
+  );
+  for (const [index, sheet] of sheets.entries()) {
+    sheet.style.setProperty("--h", sheet.offsetHeight + "px");
+    sizes.observe(sheet);
+    if (!index) continue;
+    const edge = document.createElement("i");
+    edge.className = "edge";
+    edge.setAttribute("aria-hidden", "true");
+    sheet.append(edge);
+    edges.observe(edge);
+  }
+  document.documentElement.classList.toggle("stack", !calm.matches);
+  // Keyboard focus never lands underneath the sheet that is sliding over.
+  function uncover(target) {
+    const sheet = target?.closest?.("main > .sheet");
+    const next = sheet?.nextElementSibling;
+    if (!next || !target.matches(":focus-visible")) return;
+    const hidden =
+      target.getBoundingClientRect().bottom - next.getBoundingClientRect().top;
+    if (hidden > -12) scrollBy({ top: -(hidden + 32), behavior: "instant" });
+  }
+  document.addEventListener("focusin", (event) =>
+    requestAnimationFrame(() => uncover(event.target)),
+  );
+  calm.addEventListener("change", () =>
+    document.documentElement.classList.toggle("stack", !calm.matches),
+  );
+}
+stackSheets();

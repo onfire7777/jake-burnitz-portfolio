@@ -1,6 +1,8 @@
 /* jakeburnitz.me
-   One family in two widths, a mono for things you would type, and a green
-   bench that the three objects sit on. Nothing moves with the scroll. */
+   One family in two widths and a mono for things you would type. The page is
+   a stack of coloured sheets, one per project, like the paper sweeps the
+   three objects would be photographed on. Each sheet sets its own colours,
+   and on scroll the next sheet slides over the one before it. */
 
 @font-face {
   font-family: "JB Grotesk";
@@ -17,12 +19,20 @@
 }
 
 :root {
-  --mat: #0e3a31;
-  --mat-deep: #0a2c25;
+  /* The six papers. BurnOS takes the blue of its own orb. */
+  --pine: #0e3a31;
+  --blue: #1f38b3;
+  --wine: #5f1a2b;
+  --ochre: #dca43a;
+  --black: #0e0e0c;
   --ivory: #f1efe6;
+  /* The sheet in use. Pine is the house colour and the default. */
+  --ground: var(--pine);
+  --deep: #0a2c25;
+  --ink: var(--ivory);
   --soft: #a8b7ac;
-  --copper: #e39a66;
-  --line: rgba(241, 239, 230, 0.17);
+  --accent: #e39a66;
+  --line: color-mix(in srgb, var(--ink) 17%, transparent);
   --pad: clamp(20px, 3.3vw, 64px);
   --gut: clamp(14px, 1.6vw, 30px);
   --sans: "JB Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -37,16 +47,14 @@
   box-sizing: border-box;
 }
 html {
-  background: var(--mat);
+  background: var(--ground);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scroll-padding-top: 24px;
 }
 body {
   margin: 0;
-  padding: 0 var(--pad);
-  background: var(--mat);
-  color: var(--ivory);
+  background: var(--ground);
+  color: var(--ink);
   font: 400 1.0625rem/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -54,8 +62,8 @@ body {
   overflow-x: clip;
 }
 ::selection {
-  background: var(--copper);
-  color: var(--mat-deep);
+  background: var(--accent);
+  color: var(--deep);
 }
 h1,
 h2,
@@ -80,7 +88,7 @@ img {
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--copper);
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
@@ -100,26 +108,109 @@ code {
   font-size: 0.94em;
 }
 :focus-visible {
-  outline: 2px solid var(--copper);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 2px;
 }
 .skip {
-  position: absolute;
+  position: fixed;
   left: var(--pad);
   top: -4rem;
   z-index: 10;
   padding: 0.6rem 0.9rem;
   background: var(--ivory);
-  color: var(--mat-deep);
+  color: var(--pine);
   text-decoration: none;
 }
 .skip:focus {
   top: 0.75rem;
 }
 
+/* Sheets */
+.sheet {
+  position: relative;
+  padding: 0 var(--pad) clamp(64px, 8vw, 130px);
+  background: var(--ground);
+  color: var(--ink);
+}
+.sheet ::selection {
+  background: var(--accent);
+  color: var(--ground);
+}
+.plate-voice,
+.to-voice {
+  --ground: var(--blue);
+  --deep: #17298a;
+  --soft: #bcc6ef;
+  --accent: #ffb27d;
+}
+.plate-memory,
+.to-memory {
+  --ground: var(--wine);
+  --deep: #45101d;
+  --soft: #dcb9b4;
+  --accent: #f2b56b;
+}
+.plate-skills,
+.to-skills {
+  --ground: var(--ochre);
+  --deep: #c8922a;
+  --ink: #1b1505;
+  --soft: #4d3b0b;
+  --accent: #7a1d2c;
+  --line: color-mix(in srgb, var(--ink) 26%, transparent);
+  color-scheme: light;
+}
+.films,
+.to-films {
+  --ground: var(--black);
+  --deep: #000;
+  --soft: #a5a59b;
+  --accent: #ff5a3c;
+}
+.about {
+  --ground: var(--ivory);
+  --deep: #e4e1d4;
+  --ink: var(--pine);
+  --soft: #4a6058;
+  --accent: #b3401c;
+  --line: color-mix(in srgb, var(--ink) 22%, transparent);
+  color-scheme: light;
+}
+/* With the script running, a sheet stops when its end reaches the bottom of
+   the window and the next sheet slides over it. --h is the sheet's own
+   height. The empty tail is what gets covered first, so the last lines of a
+   sheet can still be scrolled up to a comfortable height and read. A sheet
+   that is well behind the reader goes back to its place in the page, so
+   find-in-page and the keyboard land where they should. */
+.stack .sheet {
+  position: sticky;
+  top: min(0px, calc(100vh - var(--h, 100vh)));
+  top: min(0px, calc(100svh - var(--h, 100svh)));
+  padding-bottom: 46vh;
+  padding-bottom: 46svh;
+}
+.stack .sheet.is-past {
+  position: relative;
+  top: auto;
+}
+.stack .opening,
+.stack .about {
+  padding-bottom: var(--pad);
+}
+.sheet > .edge {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 1px;
+  height: 200000px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* Masthead */
 .masthead {
+  grid-column: 1 / -1;
   display: flex;
   align-items: baseline;
   gap: clamp(18px, 2.4vw, 40px);
@@ -143,7 +234,7 @@ code {
 .masthead nav a:hover,
 .colophon a:hover {
   text-decoration: underline;
-  text-decoration-color: var(--copper);
+  text-decoration-color: var(--accent);
 }
 
 .sound {
@@ -156,15 +247,15 @@ code {
 }
 .sound-toggle:hover {
   text-decoration: underline;
-  text-decoration-color: var(--copper);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.22em;
 }
 .vinyl {
   width: 0.8em;
   height: 0.8em;
   border-radius: 50%;
-  border: 0.27em solid var(--ivory);
-  background: var(--copper);
+  border: 0.27em solid var(--ink);
+  background: var(--accent);
 }
 .sound.is-playing .vinyl {
   border-style: dashed;
@@ -177,7 +268,7 @@ code {
   width: 328px;
   max-width: calc(100vw - 2 * var(--pad));
   padding: 12px;
-  background: var(--mat-deep);
+  background: var(--deep);
   border: 1px solid var(--line);
 }
 .sound-panel p {
@@ -198,8 +289,12 @@ code {
 .opening {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr;
   column-gap: var(--gut);
   align-items: start;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-bottom: var(--pad);
 }
 #name {
   grid-column: 1 / -1;
@@ -225,6 +320,7 @@ code {
 }
 .statement {
   grid-column: 1 / 9;
+  align-self: end;
   margin-top: clamp(30px, 4.2vw, 76px);
   font-size: clamp(1.6rem, 3.05vw, 3.4rem);
   font-weight: 460;
@@ -234,29 +330,56 @@ code {
 }
 .contents {
   grid-column: 9 / -1;
+  align-self: end;
   margin-top: clamp(34px, 4.6vw, 84px);
   font-size: 0.9375rem;
   line-height: 1.3;
 }
+.contents li {
+  /* The row keeps the opening sheet's rule; the strip shows the sheet the
+     row leads to. */
+  border-top: 1px solid color-mix(in srgb, var(--ivory) 17%, transparent);
+}
+.contents li:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--ivory) 17%, transparent);
+}
 .contents a {
+  position: relative;
   display: grid;
   gap: 0.1rem;
-  padding: 0.62rem 0;
-  border-top: 1px solid var(--line);
+  padding: 0.62rem 0.8rem 0.62rem 1.25rem;
+  color: var(--ivory);
 }
-.contents li:last-child a {
-  border-bottom: 1px solid var(--line);
+.contents a::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ground);
+  clip-path: inset(0 calc(100% - 6px) 0 0);
+}
+.contents b,
+.contents span {
+  position: relative;
 }
 .contents b {
   font-weight: 560;
 }
 .contents span {
-  color: var(--soft);
+  color: #a8b7ac;
 }
-.contents a:hover b {
-  text-decoration: underline;
-  text-decoration-color: var(--copper);
-  text-underline-offset: 0.22em;
+@media (hover: hover) {
+  .contents a:hover::before,
+  .contents a:focus-visible::before {
+    clip-path: inset(0);
+  }
+  .contents a:hover,
+  .contents a:focus-visible {
+    color: var(--ink);
+  }
+  .contents a:hover span,
+  .contents a:focus-visible span {
+    color: var(--soft);
+  }
 }
 
 /* Project plates */
@@ -266,11 +389,11 @@ code {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gut);
-  margin-top: clamp(120px, 15vw, 250px);
-  scroll-margin-top: 24px;
-}
-.plate-voice {
-  margin-top: clamp(96px, 10.5vw, 180px);
+  --lead: clamp(44px, 5vw, 96px);
+  padding-top: var(--lead);
+  min-height: 100vh;
+  min-height: 100svh;
+  align-content: start;
 }
 .plate h2,
 .films h2,
@@ -286,6 +409,10 @@ code {
   text-wrap: balance;
   position: relative;
   z-index: 1;
+  scroll-margin-top: var(--lead);
+}
+.sheet h2 > span {
+  display: block;
 }
 .kind {
   grid-column: 10 / -1;
@@ -363,7 +490,7 @@ code {
   align-items: center;
   gap: 0.6em;
   margin-bottom: 0.75rem;
-  color: var(--copper);
+  color: var(--accent);
   font-size: 0.9375rem;
   font-weight: 560;
 }
@@ -472,8 +599,8 @@ code.said {
     .spoken {
       background: linear-gradient(
           90deg,
-          var(--ivory) 0 44%,
-          rgba(241, 239, 230, 0.24) 55% 100%
+          var(--ink) 0 44%,
+          color-mix(in srgb, var(--ink) 24%, transparent) 55% 100%
         )
         100% 0 / 222% 100% no-repeat;
       -webkit-background-clip: text;
@@ -492,6 +619,29 @@ code.said {
   .verb::before {
     transition: transform 0.25s var(--ease);
   }
+  .contents a::before {
+    transition: clip-path 0.45s var(--ease);
+  }
+  .contents a,
+  .contents span {
+    transition: color 0.2s linear;
+  }
+  /* An answer opens to its own height instead of snapping. */
+  @supports selector(::details-content) {
+    .ask {
+      interpolate-size: allow-keywords;
+    }
+    .ask::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 0.5s var(--ease),
+        content-visibility 0.5s allow-discrete;
+    }
+    .ask[open]::details-content {
+      block-size: auto;
+    }
+  }
   #name i {
     animation: signal 0.8s var(--ease) both;
   }
@@ -506,6 +656,91 @@ code.said {
   #name span:last-child i:nth-child(5) { animation-delay: 0.73s; }
   #name span:last-child i:nth-child(6) { animation-delay: 0.8s; }
   #name span:last-child i:nth-child(7) { animation-delay: 0.87s; }
+}
+/* Scroll craft, where the browser can tie an animation to the scroll position
+   itself. These run on transforms and opacity only, off the main thread, so
+   the scroll stays native. Without support the page simply has none of them. */
+@keyframes rise {
+  from {
+    transform: translateY(105%);
+  }
+}
+@keyframes rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes recede {
+  to {
+    opacity: 0.42;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* A title comes up out of a slit as its sheet arrives. */
+    .sheet h2 {
+      overflow: clip;
+      padding-bottom: 0.16em;
+      margin-bottom: -0.16em;
+    }
+    .sheet h2 > span {
+      animation: rise 1ms linear both;
+      animation-timeline: view();
+      /* Lengths, not percentages: a sheet that sticks stays "in view" far
+         longer than it takes to arrive, which stretches a percentage. */
+      animation-range: cover 0px cover 280px;
+    }
+    /* The rules of a list are drawn from the left as they come into view. */
+    .facts > div,
+    .film-list a,
+    .film-list li:last-child a,
+    .facts > div:last-child {
+      position: relative;
+      border-color: transparent;
+    }
+    .facts > div::before,
+    .film-list a::before,
+    .facts > div:last-child::after,
+    .film-list li:last-child a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: -1px;
+      height: 1px;
+      background: var(--line);
+      transform-origin: 0 50%;
+      animation: rule 1ms linear both;
+      animation-timeline: view();
+      animation-range: cover 24px cover 320px;
+    }
+    .facts > div:last-child::after,
+    .film-list li:last-child a::after {
+      top: auto;
+      bottom: -1px;
+    }
+    /* A sheet darkens as the next one slides over it. The shade belongs to
+       the arriving sheet and hangs above its top edge, so it always covers
+       exactly what is still showing of the sheet underneath. */
+    .stack .sheet + .sheet::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 100%;
+      height: 100vh;
+      height: 100lvh;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      animation: recede 1ms linear both;
+      animation-timeline: view();
+      /* The shade is one window tall. It starts to show when the sheet's
+         top edge enters the window, and is full when that edge reaches the
+         top. */
+      animation-range: cover 100vh cover 200vh;
+    }
+  }
 }
 @media (forced-colors: active) {
   .spoken {
@@ -567,12 +802,12 @@ code.said {
 @media (hover: hover) {
   .film-list a:hover .film-title {
     text-decoration: underline;
-    text-decoration-color: var(--copper);
+    text-decoration-color: var(--accent);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.16em;
   }
   .film-list a:hover .film-go {
-    color: var(--ivory);
+    color: var(--ink);
   }
 }
 .channels {
@@ -582,7 +817,7 @@ code.said {
   color: var(--soft);
 }
 .channels a {
-  color: var(--ivory);
+  color: var(--ink);
 }
 
 /* About */
@@ -607,7 +842,10 @@ code.said {
   margin-top: 1em;
 }
 .about-more a {
-  color: var(--ivory);
+  color: var(--ink);
+}
+.about {
+  padding-bottom: clamp(90px, 11vw, 190px);
 }
 .facts.reach {
   grid-column: 7 / 11;
@@ -620,9 +858,9 @@ code.said {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.6rem clamp(18px, 2.4vw, 40px);
-  margin-top: clamp(110px, 13vw, 220px);
-  padding: 1.1rem 0 clamp(20px, 2.4vw, 40px);
-  border-top: 1px solid var(--line);
+  position: relative;
+  padding: clamp(28px, 3vw, 52px) var(--pad);
+  background: var(--ground);
   color: var(--soft);
   font-size: 0.9375rem;
 }
@@ -631,11 +869,11 @@ code.said {
 }
 .colophon a,
 .colophon button {
-  color: var(--ivory);
+  color: var(--ink);
 }
 .colophon button:hover {
   text-decoration: underline;
-  text-decoration-color: var(--copper);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.22em;
 }
 
@@ -645,8 +883,8 @@ code.said {
   max-width: none;
   padding: clamp(14px, 1.6vw, 24px);
   border: 1px solid var(--line);
-  background: var(--mat-deep);
-  color: var(--ivory);
+  background: var(--deep);
+  color: var(--ink);
 }
 #video-dialog::backdrop {
   background: rgba(4, 22, 18, 0.82);
@@ -664,7 +902,7 @@ code.said {
 }
 .video-heading button {
   text-decoration: underline;
-  text-decoration-color: var(--copper);
+  text-decoration-color: var(--accent);
   text-underline-offset: 0.22em;
 }
 #video-player iframe {
@@ -681,7 +919,11 @@ code.said {
 }
 
 /* Not found */
+body > .masthead {
+  padding-inline: var(--pad);
+}
 .not-found {
+  padding-inline: var(--pad);
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gut);
@@ -734,11 +976,23 @@ code.said {
   .sound-toggle {
     padding: 6px 0;
   }
-  .opening,
   .plate,
   .films,
   .about {
     display: block;
+  }
+  .opening {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .statement,
+  .contents {
+    align-self: auto;
+  }
+  .contents {
+    margin-top: auto;
+    padding-top: 44px;
   }
   #name {
     font-size: calc((100vw - 2 * var(--pad)) / 3.67);
@@ -759,16 +1013,23 @@ code.said {
     text-wrap: pretty;
   }
   .contents {
-    margin-top: 44px;
     font-size: 1rem;
   }
   .contents a {
-    padding: 0.85rem 0;
+    padding-block: 0.85rem;
   }
   .plate,
   .films,
   .about {
-    margin-top: clamp(104px, 22vw, 180px);
+    --lead: clamp(40px, 11vw, 80px);
+  }
+  .stack .sheet {
+    padding-bottom: 36vh;
+    padding-bottom: 36svh;
+  }
+  .stack .opening,
+  .stack .about {
+    padding-bottom: var(--pad);
   }
   .plate h2,
   .films h2,
