@@ -1,0 +1,206 @@
+{
+ "voice": {
+  "size": [
+   1024,
+   1136
+  ],
+  "sheet": [
+   8,
+   8,
+   880,
+   780
+  ],
+  "scale": [
+   8,
+   804,
+   1000,
+   30
+  ],
+  "dial": [
+   8,
+   850,
+   420,
+   240
+  ],
+  "plate": [
+   444,
+   850,
+   570,
+   112
+  ],
+  "typing": {
+   "top": 58,
+   "pitch": 108,
+   "rise": 68,
+   "left": 80,
+   "advance": 39.384375,
+   "lines": [
+    15,
+    14,
+    0,
+    16,
+    18,
+    12
+   ]
+  },
+  "version": "f7f5b05f8d"
+ },
+ "memory": {
+  "size": [
+   1024,
+   800
+  ],
+  "card": [
+   8,
+   8,
+   880,
+   545
+  ],
+  "tab-evidence": [
+   8,
+   569,
+   236,
+   76
+  ],
+  "tab-beliefs": [
+   260,
+   569,
+   236,
+   76
+  ],
+  "tab-procedures": [
+   512,
+   569,
+   236,
+   76
+  ],
+  "tab-lessons": [
+   764,
+   569,
+   236,
+   76
+  ],
+  "drawer": [
+   8,
+   661,
+   480,
+   132
+  ],
+  "version": "3340d02358"
+ },
+ "skills": {
+  "size": [
+   1024,
+   1024
+  ],
+  "cover": [
+   8,
+   448,
+   440,
+   560
+  ],
+  "router": [
+   464,
+   448,
+   420,
+   96
+  ],
+  "range": [
+   464,
+   560,
+   300,
+   84
+  ],
+  "spine-replicate-automation": [
+   8,
+   8,
+   52,
+   424
+  ],
+  "spine-replit-deck": [
+   62,
+   8,
+   52,
+   424
+  ],
+  "spine-reply-automation": [
+   116,
+   8,
+   52,
+   424
+  ],
+  "spine-reply-io-automation": [
+   170,
+   8,
+   52,
+   424
+  ],
+  "spine-request-refactor-plan": [
+   224,
+   8,
+   52,
+   424
+  ],
+  "spine-requesting-code-review": [
+   278,
+   8,
+   52,
+   424
+  ],
+  "spine-research-claim-map": [
+   332,
+   8,
+   52,
+   424
+  ],
+  "spine-research-paper-review": [
+   386,
+   8,
+   52,
+   424
+  ],
+  "spine-researcher": [
+   440,
+   8,
+   52,
+   424
+  ],
+  "spine-resend-automation": [
+   494,
+   8,
+   52,
+   424
+  ],
+  "spine-respond-io-automation": [
+   548,
+   8,
+   52,
+   424
+  ],
+  "spine-responsive-design": [
+   602,
+   8,
+   52,
+   424
+  ],
+  "spine-responsiveness-check": [
+   656,
+   8,
+   52,
+   424
+  ],
+  "spine-retailed-automation": [
+   710,
+   8,
+   52,
+   424
+  ],
+  "spine-retain": [
+   764,
+   8,
+   52,
+   424
+  ],
+  "version": "9212f40f9b"
+ }
+}

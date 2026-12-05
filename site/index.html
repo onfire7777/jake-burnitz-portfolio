@@ -3,29 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#f7f7f1" />
-    <title>Jake Burnitz — Software Developer</title>
+    <meta name="theme-color" content="#0e3a31" />
+    <title>Jake Burnitz, software developer</title>
     <meta
       name="description"
-      content="Jake Burnitz builds voice assistants, memory systems, and developer tools. Explore three current projects, BurnOS, Mnemosyne, and the Universal AI Skills Library."
+      content="Jake Burnitz builds BurnOS, a voice assistant for Windows, Mnemosyne, the memory behind it, and the Universal AI Skills Library, a skill router for coding agents. He also makes videos."
     />
-    <meta property="og:title" content="Jake Burnitz — Software Developer" />
+    <meta property="og:title" content="Jake Burnitz, software developer" />
     <meta
       property="og:description"
-      content="Voice assistants, memory systems, and developer tools. Current software projects by Jake Burnitz."
+      content="A voice assistant, the memory behind it, and a router that finds an AI agent the right skill. Open-source software by Jake Burnitz."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jakeburnitz.me/" />
     <meta
       property="og:image"
-      content="https://jakeburnitz.me/assets/developer/social-preview.webp?v=75fac24"
+      content="https://jakeburnitz.me/assets/developer/social-preview.webp?v=6"
     />
     <meta property="og:image:type" content="image/webp" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Jake Burnitz, software developer, beside a Mnemosyne source card for his portfolio’s scroll fix."
+      content="Jake Burnitz in large type on dark green, above the line: I build a voice assistant, the memory behind it, and a router that finds an AI agent the right skill for the job."
     />
     <link rel="canonical" href="https://jakeburnitz.me/" />
     <link
@@ -33,378 +33,423 @@
       href="assets/installation/jb-tape.svg"
       type="image/svg+xml"
     />
-    <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="assets/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/type/besley.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/type/special-gothic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="developer.css" fetchpriority="high" />
-    <link rel="stylesheet" href="component-controls.css" />
     <script defer src="developer.js"></script>
     <script defer src="developer-music.js"></script>
-<script type="module" src="project-studies.js"></script>
+    <script type="module" src="project-studies.js"></script>
   </head>
   <body id="top">
-    <a class="skip" href="#main">Skip to portfolio</a>
-    <div class="wrap">
-      <header class="top">
-        <a
-          class="monogram"
-          href="#main"
-          aria-label="Jake Burnitz, portfolio home"
-          >jb</a
-        >
-        <nav aria-label="Portfolio navigation">
-          <a href="#about"><span class="roll"><span>About</span></span></a>
-          <a href="#contact"><span class="roll"><span>Contact</span></span></a>
-          <a href="https://github.com/onfire7777"
-            ><span class="roll"><span>GitHub</span></span> <span class="arrow" aria-hidden="true"></span></a
-          >
-        </nav>
-      </header>
-      <main id="main">
-        <section class="hero" id="opening" aria-labelledby="name">
+    <a class="skip" href="#work">Skip to the work</a>
+    <main id="main">
+      <section class="sheet opening" data-section="opening" aria-labelledby="name">
+        <header class="masthead">
           <p class="role">Independent software developer</p>
-          <div class="nameplate">
-            <h1 id="name" aria-label="Jake Burnitz">
-              <span aria-hidden="true"><span class="ch">J</span><span class="ch">a</span><span class="ch">k</span><span class="ch">e</span></span>
-              <span aria-hidden="true"><span class="ch">B</span><span class="ch">u</span><span class="ch">r</span><span class="ch">n</span><span class="ch">i</span><span class="ch">t</span><span class="ch">z</span></span>
-            </h1>
-            <figure class="art">
-              <a class="art-link" href="#memory-test"
-                ><span class="specimen" aria-hidden="true"
-                  ><img
-                    src="assets/developer/mnemosyne-study.webp?v=75fac24"
-                    alt=""
-                    class="model-poster"
-                    width="700"
-                    height="400" /><canvas
-                    hidden
-                    id="memory-model"
-                    width="700"
-                    height="400"
-                  ></canvas></span
-                ><span class="caption-type"
-                  >Recall my scroll fix <span class="arrow se" aria-hidden="true"></span></span
-                ></a
+          <nav aria-label="Sections">
+            <a href="#work">Work</a>
+            <a href="#films">Films</a>
+            <a href="#about">About</a>
+            <a href="https://github.com/onfire7777">GitHub</a>
+          </nav>
+          <aside class="sound" aria-label="Soundtrack">
+            <button
+              type="button"
+              class="sound-toggle"
+              aria-expanded="false"
+              aria-controls="music"
+              aria-label="Open soundtrack player for Lose You by Drake"
+            >
+              <i class="vinyl" aria-hidden="true"></i>Soundtrack
+            </button>
+            <div class="sound-panel" id="music" hidden>
+              <p>Drake, Lose You</p>
+              <div id="spotify"></div>
+              <a
+                href="https://open.spotify.com/track/2Na0z2gfN67Rzf0vp74Wi3"
+                target="_blank"
+                rel="noopener"
+                >Open in Spotify</a
               >
-            </figure>
-          </div>
-          <div class="byline">
-            <p class="intro" data-split>
-              I build <em>voice assistants</em>, <em>memory systems</em>, and
-              <em>tools</em> that help AI agents find the right skill for a job.
-            </p>
-            <div class="ctas"><!-- component:work-link -->
-<a href="#selected" data-slot="button" data-variant="default" data-size="lg" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&amp;_svg]:pointer-events-none [&amp;_svg]:shrink-0 [&amp;_svg:not([class*=&#x27;size-&#x27;])]:size-4 bg-primary text-primary-foreground hover:bg-primary/90 h-10 rounded-md px-6 has-[&gt;svg]:px-4 primary-link interactive-work-link"><span class="work-link-face"><span class="work-link-dot" aria-hidden="true"></span><span class="work-link-label">Explore my work</span></span><span class="work-link-reveal" aria-hidden="true">Explore my work<span class="work-link-arrow">↓</span></span></a>
-<!-- /component:work-link --></div>
-          </div>
-        </section>
-        <span id="work" class="legacy-target" aria-hidden="true"></span>
-        <section class="section" id="selected" aria-labelledby="selected-title">
-          <div class="project-band" data-reveal>
-            <h2 id="selected-title">Current projects</h2>
-            <span class="count" aria-hidden="true">01–03</span>
-          </div>
-          <div class="features">
-            <article class="feature feature-voice" aria-labelledby="project-voice">
-              <div class="project-text" data-reveal>
-                <p class="kicker" data-type>
-                  <span class="index">01</span> Voice
-                  <span aria-hidden="true">/</span> C++
-                </p>
-                <h3 id="project-voice" data-split="chars">BurnOS</h3>
-                <p class="project-copy">
-                  Speak a task on Windows. BurnOS can research it and turn the
-                  findings into a brief or meeting agenda.
-                </p>
-                <div class="picture-links">
-                  <a href="https://burnos.app/"
-                    ><span class="roll"><span>Visit BurnOS</span></span> <span class="arrow" aria-hidden="true"></span></a
-                  ><a href="https://github.com/onfire7777/Burnos"
-                    ><span class="roll"><span>Source</span></span> <span class="arrow" aria-hidden="true"></span></a
-                  >
-                </div>
-              </div>
-              <figure data-project-study="voice" class="study">
-                <div
-                  data-study-stage
-                  role="img"
-                  aria-label="Machined acoustic bar with copper pins rising between ceramic slots."
-                >
-                  <img
-                    src="assets/developer/study-voice.webp"
-                    width="1120"
-                    height="720"
-                    alt="Machined acoustic bar with copper pins rising between ceramic slots."
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption>
-                  <button
-                    type="button"
-                    data-study-control
-                    aria-pressed="false"
-                    hidden
-                  >
-                    Animate a voice signal
-                  </button>
-                </figcaption>
-              </figure>
-            </article>
-            <article class="feature feature-memory" aria-labelledby="project-memory">
-              <div class="project-text" data-reveal>
-                <p class="kicker" data-type>
-                  <span class="index">02</span> Memory
-                  <span aria-hidden="true">/</span> Python
-                </p>
-                <h3 id="project-memory" data-split="chars">Mnemosyne</h3>
-                <p class="project-copy">
-                  Mnemosyne gives my coding assistant a memory across sessions.
-                  When I revisit an old bug, I can ask what I changed and
-                  trace the answer back to the work.
-                </p>
-                <div class="picture-links">
-                  <a href="https://github.com/onfire7777/Mnemosyne"
-                    ><span class="roll"><span>View repository</span></span> <span class="arrow" aria-hidden="true"></span></a
-                  ><a href="https://mnemetric.burnos.app/"
-                    ><span class="roll"><span>Mnemetric benchmarks</span></span> <span class="arrow" aria-hidden="true"></span></a
-                  >
-                </div>
-              </div>
-              <figure data-project-study="memory" class="study">
-                <div
-                  data-study-stage
-                  role="img"
-                  aria-label="Ivory cards on a copper wire open to reveal the commit for this portfolio’s scroll fix."
-                >
-                  <img
-                    src="assets/developer/study-memory.webp?v=75fac24"
-                    width="1120"
-                    height="720"
-                    alt="Ivory cards on a copper wire open to reveal the commit for this portfolio’s scroll fix."
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <noscript
-                    ><img
-                      class="static-open-pose"
-                      src="assets/developer/study-memory-open.webp?v=75fac24"
-                      width="1120"
-                      height="720"
-                      alt=""
-                      loading="lazy"
-                  /></noscript>
-                </div>
-                <figcaption class="proof-caption">
-                  <details class="saved-source">
-                    <summary data-study-control aria-controls="memory-test">
-                      What did I change when this site felt laggy to scroll?
-                    </summary>
-                    <div id="memory-test" class="proof-result">
-                      <p>
-                        Mnemosyne found the deployment record for an earlier version
-                        of this site. It led back to the commit where I removed
-                        the animation that nudged whole sections upward as they came
-                        into view.
-                      </p>
-                      <a
-                        href="https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69"
-                        >See the scroll fix on GitHub <span class="arrow" aria-hidden="true"></span></a
-                      >
-                    </div>
-                  </details>
-                </figcaption>
-              </figure>
-            </article>
-            <article class="feature feature-skills" aria-labelledby="project-skills">
-              <div class="project-text" data-reveal>
-                <p class="kicker" data-type>
-                  <span class="index">03</span> Developer tools
-                  <span aria-hidden="true">/</span> Python
-                </p>
-                <h3 id="project-skills" data-split="chars">Universal AI <span>Skills Library</span></h3>
-                <p class="project-copy">
-                  Matches a task to reusable instructions and loads them into Codex,
-                  Claude Code, or Cursor.
-                </p>
-                <div class="picture-links">
-                  <a href="https://github.com/onfire7777/universal-ai-skills-library"
-                    ><span class="roll"><span>View repository</span></span> <span class="arrow" aria-hidden="true"></span></a
-                  >
-                </div>
-              </div>
-              <figure data-project-study="skills" class="study">
-                <div
-                  data-study-stage
-                  role="img"
-                  aria-label="Three branching copper tracks on porcelain with a brass switch selecting a route."
-                >
-                  <img
-                    src="assets/developer/study-skills.webp"
-                    width="1120"
-                    height="720"
-                    alt="Three branching copper tracks on porcelain with a brass switch selecting a route."
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <figcaption>
-                  <button
-                    type="button"
-                    data-study-control
-                    aria-pressed="false"
-                    hidden
-                  >
-                    Trace a skill route
-                  </button>
-                </figcaption>
-              </figure>
-            </article>
-          </div>
-        </section>
-        <section class="section about" id="about" aria-labelledby="about-title">
-          <div class="project-band" data-reveal>
-            <h2 id="about-title">About</h2>
-          </div>
-          <div class="about-body">
-            <p class="about-lead" data-reveal data-split>
-              I’m Jake Burnitz, an independent software developer working on
-              voice, memory, and developer tools for AI agents.
-            </p>
-            <div class="about-notes" data-reveal>
-              <p>
-                The three projects above are open source. BurnOS is a native
-                C++ and Qt voice assistant for Windows. Mnemosyne is a Python
-                memory layer that AI agents can search, inspect, and correct.
-                The Universal AI Skills Library routes a task to the right
-                skill for Codex, Claude Code, or Cursor.
-              </p>
-              <p>
-                I also make videos, on
-                <a href="https://www.youtube.com/@Jake_Burnitz">my YouTube channel</a>
-                and on
-                <a href="https://www.youtube.com/@burnfilmz1611">BurnFilmz</a>.
-              </p>
             </div>
+          </aside>
+        </header>
+        <h1 id="name" aria-label="Jake Burnitz">
+          <span aria-hidden="true"><i>J</i><i>a</i><i>k</i><i>e</i></span>
+          <span aria-hidden="true"><i>B</i><i>u</i><i>r</i><i>n</i><i>i</i><i>t</i><i>z</i></span>
+        </h1>
+        <p class="statement">
+          <span class="spoken"
+            >I build a voice assistant, the memory behind it, and a router
+            that finds an AI agent the right skill for the job.</span
+          >
+        </p>
+        <ul class="contents" aria-label="On this page">
+          <li class="to-voice">
+            <a href="#project-voice"
+              ><b>BurnOS</b> <span>Voice assistant for Windows</span></a
+            >
+          </li>
+          <li class="to-memory">
+            <a href="#project-memory"
+              ><b>Mnemosyne</b> <span>Long-term memory for AI agents</span></a
+            >
+          </li>
+          <li class="to-skills">
+            <a href="#project-skills"
+              ><b>Universal AI Skills Library</b>
+              <span>One router in front of 1,796 skills</span></a
+            >
+          </li>
+          <li class="to-films">
+            <a href="#films"
+              ><b>Films</b> <span>Conversations on camera</span></a
+            >
+          </li>
+        </ul>
+      </section>
+
+      <article
+        id="work"
+        class="sheet plate plate-voice"
+        data-section="work"
+        data-project-study="voice"
+        aria-labelledby="project-voice"
+      >
+        <h2 id="project-voice"><span id="selected">BurnOS</span></h2>
+        <p class="kind">Voice assistant for Windows</p>
+        <div
+          class="stage"
+          data-study-stage
+          role="img"
+          aria-label="A pale green typewriter with a microphone where the keys would be. It is typing a planning brief for the Aurora workshop: level beginner, length 90 minutes, budget $600."
+        >
+          <img
+            src="assets/developer/study-voice.webp?v=6"
+            width="1120"
+            height="720"
+            alt=""
+            decoding="async"
+          />
+          <noscript
+            ><img
+              class="pose-open"
+              src="assets/developer/study-voice-open.webp?v=6"
+              width="1120"
+              height="720"
+              alt=""
+              loading="lazy"
+          /></noscript>
+        </div>
+        <details class="ask">
+          <summary data-study-control aria-controls="voice-answer">
+            <span class="verb">Say</span>
+            <span class="said"
+              >“Remember that Aurora is a beginner workshop. Keep the plan
+              to 90 minutes and the budget to $600.”</span
+            >
+          </summary>
+          <div class="answer" id="voice-answer">
+            <p>
+              <span class="spoken"
+                >BurnOS keeps those limits in memory, researches activities
+                while you carry on talking, and drafts a planning brief that
+                stays inside them. Close it, come back later, and the
+                workshop is still there.</span
+              >
+            </p>
           </div>
-        </section>
-      </main>
-    </div>
-    <footer class="closing" id="links">
-      <div class="wrap">
-        <h2 class="role" id="contact">Contact</h2>
-        <p class="closing-line" data-reveal data-split>
-          Everything here is open source. Find me on
-          <a href="https://github.com/onfire7777"
-            >GitHub <span class="arrow" aria-hidden="true"></span></a
-          >
+        </details>
+        <p class="about-it">
+          A small orb on the desktop that you talk to. It listens and speaks
+          on the machine itself, keeps working in the background while the
+          conversation goes on, and remembers the context the next time you
+          open it.
         </p>
-        <p class="closing-name" role="img" aria-label="Jake Burnitz" data-reveal>
-          <span aria-hidden="true"><span class="ch">J</span><span class="ch">a</span><span class="ch">k</span><span class="ch">e</span></span>
-          <span aria-hidden="true"><span class="ch">B</span><span class="ch">u</span><span class="ch">r</span><span class="ch">n</span><span class="ch">i</span><span class="ch">t</span><span class="ch">z</span></span>
+        <dl class="facts">
+          <div><dt>Runs on</dt><dd>Windows 10 and 11</dd></div>
+          <div><dt>Written in</dt><dd>C++17 with Qt 6</dd></div>
+          <div><dt>Speech</dt><dd>Recognised and spoken on the device</dd></div>
+          <div><dt>Memory</dt><dd>Mnemosyne</dd></div>
+          <div><dt>Licence</dt><dd>MIT</dd></div>
+        </dl>
+        <ul class="links">
+          <li><a href="https://burnos.app/">burnos.app</a></li>
+          <li><a href="https://github.com/onfire7777/Burnos">Source on GitHub</a></li>
+          <li>
+            <a
+              id="studio"
+              data-film
+              data-video
+              href="https://www.youtube.com/watch?v=zH-5KSr86Ak"
+              >Watch the demo</a
+            >
+          </li>
+        </ul>
+      </article>
+
+      <article
+        class="sheet plate plate-memory"
+        data-section="work"
+        data-project-study="memory"
+        aria-labelledby="project-memory"
+      >
+        <h2 id="project-memory"><span>Mnemosyne</span></h2>
+        <p class="kind">Long-term memory for AI agents</p>
+        <div
+          class="stage"
+          data-study-stage
+          role="img"
+          aria-label="A card index drawer labelled Mnemosyne, evidence ledger. One typed card stands up from it: Scroll fix, 22 November 2026. Removed the animation that nudged whole sections up as they came into view. Source, commit 75fac24."
+        >
+          <img
+            src="assets/developer/study-memory.webp?v=6"
+            width="1120"
+            height="720"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <noscript
+            ><img
+              class="pose-open"
+              src="assets/developer/study-memory-open.webp?v=6"
+              width="1120"
+              height="720"
+              alt=""
+              loading="lazy"
+          /></noscript>
+        </div>
+        <details class="ask">
+          <summary data-study-control aria-controls="memory-test">
+            <span class="verb">Ask</span>
+            <span class="said"
+              >“What did I change when this site felt laggy to
+              scroll?”</span
+            >
+          </summary>
+          <div class="answer" id="memory-test">
+            <p>
+              <span class="spoken"
+                >Mnemosyne found the deployment record for an earlier
+                version of this site. It led back to the commit where I
+                removed the animation that nudged whole sections upward as
+                they came into view.</span
+              >
+            </p>
+            <a
+              class="source"
+              href="https://github.com/onfire7777/jake-burnitz-portfolio/commit/75fac24a2c3f4fc435502b07fb23188fd44bdf69"
+              >Commit <code>75fac24</code> on GitHub</a
+            >
+          </div>
+        </details>
+        <p class="about-it">
+          Memory that keeps its sources. Everything an assistant learns is
+          stored as evidence, and an answer comes back with a citation or
+          not at all. It runs on your own machine and speaks MCP, so any
+          model can use it. It is also the memory inside BurnOS.
         </p>
-        <div class="closing-foot">
-        <div class="profile-controls">
-          <a href="https://github.com/onfire7777/jake-burnitz-portfolio"
-            >Portfolio source <span class="arrow" aria-hidden="true"></span></a
-          >
-          <details class="film-list" id="videos">
-            <summary>Videos &amp; channels</summary>
-            <ul>
-              <li>
-                <a
-                  id="studio"
-                  data-film
-                  data-video
-                  href="https://www.youtube.com/watch?v=zH-5KSr86Ak"
-                  >BurnOS demo <span class="arrow" aria-hidden="true"></span></a
-                >
-              </li>
-              <li>
-                <a href="https://www.youtube.com/@Jake_Burnitz" data-film
-                  >Personal YouTube <span class="arrow" aria-hidden="true"></span></a
-                >
-              </li>
-              <li>
-                <a href="https://www.youtube.com/@burnfilmz1611" data-film
-                  >BurnFilmz <span class="arrow" aria-hidden="true"></span></a
-                >
-              </li>
-              <li>
-                <a
-                  data-film
-                  data-video
-                  href="https://www.youtube.com/watch?v=l3USuXat848"
-                  >Ben Lang Luigi on the true church <span class="arrow" aria-hidden="true"></span></a
-                >
-              </li>
-              <li>
-                <a
-                  data-film
-                  data-video
-                  href="https://www.youtube.com/watch?v=cBh_aviTsvQ"
-                  >Redeemed Zoomer on evangelicalism <span class="arrow" aria-hidden="true"></span></a
-                >
-              </li>
-              <li>
-                <a
-                  data-film
-                  data-video
-                  href="https://www.youtube.com/watch?v=wxgMktVsQOw"
-                  >In conversation with Mark Turnage <span class="arrow" aria-hidden="true"></span></a
-                >
-              </li>
-              <li>
-                <a
-                  data-film
-                  data-video
-                  href="https://www.youtube.com/watch?v=ZYwi4jgMHk8"
-                  >Why I spent $3,000 on self-help books <span class="arrow" aria-hidden="true"></span></a
-                >
-              </li>
-            </ul>
-          </details>
-          <button
-            type="button"
-            class="analytics-control"
-            data-analytics-control
-            hidden
-          >
-            Analytics preferences
-          </button>
+        <dl class="facts">
+          <div><dt>Written in</dt><dd>Python 3.12 or later</dd></div>
+          <div>
+            <dt>LongMemEval-S</dt>
+            <dd>
+              <a
+                href="https://github.com/onfire7777/Mnemosyne/blob/main/eval/reports/longmemeval-s-2026-11-13/RECEIPT.md"
+                >93.0%, 465 of 500 questions</a
+              >
+            </dd>
+          </div>
+          <div><dt>Poisoning attempts blocked</dt><dd>59 of 59</dd></div>
+          <div>
+            <dt>Confidence calibration</dt>
+            <dd>0.136 error, short of the 0.05 target</dd>
+          </div>
+          <div><dt>Licence</dt><dd>Apache 2.0</dd></div>
+        </dl>
+        <ul class="links">
+          <li><a href="https://github.com/onfire7777/Mnemosyne">Source on GitHub</a></li>
+          <li><a href="https://mnemetric.burnos.app/">Mnemetric benchmarks</a></li>
+        </ul>
+      </article>
+
+      <article
+        class="sheet plate plate-skills"
+        data-section="work"
+        data-project-study="skills"
+        aria-labelledby="project-skills"
+      >
+        <h2 id="project-skills"><span>Universal AI Skills Library</span></h2>
+        <p class="kind">Skill router for coding agents</p>
+        <div
+          class="stage"
+          data-study-stage
+          role="img"
+          aria-label="A shelf of fifteen manuals with the names of skills typed on their spines. A pointer marked skill-router runs along a rail above them and stops at research-paper-review, which comes out and shows its cover."
+        >
+          <img
+            src="assets/developer/study-skills.webp?v=6"
+            width="1120"
+            height="720"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+          <noscript
+            ><img
+              class="pose-open"
+              src="assets/developer/study-skills-open.webp?v=6"
+              width="1120"
+              height="720"
+              alt=""
+              loading="lazy"
+          /></noscript>
         </div>
-          <a href="#top">Back to top <span class="arrow up" aria-hidden="true"></span></a>
+        <details class="ask">
+          <summary data-study-control aria-controls="skills-answer">
+            <span class="verb">Run</span>
+            <code class="said"
+              >skill-router auto "Review this research paper."</code
+            >
+          </summary>
+          <div class="answer" id="skills-answer">
+            <p>
+              <span class="spoken"
+                >The router searches its own catalogue and Skills.sh, picks
+                one skill for the task, here research-paper-review, and
+                loads only that one. The rest of the library stays out of
+                the agent’s context.</span
+              >
+            </p>
+          </div>
+        </details>
+        <p class="about-it">
+          One shared library of skills with one router in front of it.
+          Codex, Claude Code, Cursor and other agents ask the router when a
+          task needs a skill, instead of each keeping its own copy of
+          thousands of files.
+        </p>
+        <dl class="facts">
+          <div><dt>Library</dt><dd>1,796 skills</dd></div>
+          <div><dt>Router</dt><dd><code>skill-router</code>, written in Go</dd></div>
+          <div><dt>Works with</dt><dd>Codex, Claude Code, Cursor, Gemini, OpenCode and others</dd></div>
+          <div><dt>Licence</dt><dd>MIT</dd></div>
+        </dl>
+        <ul class="links">
+          <li>
+            <a href="https://github.com/onfire7777/universal-ai-skills-library"
+              >Source on GitHub</a
+            >
+          </li>
+        </ul>
+      </article>
+
+      <section id="films" class="sheet films" data-section="films" aria-labelledby="films-title">
+        <h2 id="films-title"><span>Films</span></h2>
+        <p class="kind">On YouTube</p>
+        <p class="films-intro">
+          I also make videos. Most of them are long conversations on camera.
+        </p>
+        <ol class="film-list" id="videos">
+          <li>
+            <a data-film data-video href="https://www.youtube.com/watch?v=l3USuXat848">
+              <img src="assets/ben-lang-luigi-640.webp" width="640" height="360" alt="" loading="lazy" decoding="async" />
+              <span class="film-title">Ben Lang Luigi on the true church</span>
+              <span class="film-go">Watch</span>
+            </a>
+          </li>
+          <li>
+            <a data-film data-video href="https://www.youtube.com/watch?v=cBh_aviTsvQ">
+              <img src="assets/program/redeemed-zoomer.webp" width="640" height="360" alt="" loading="lazy" decoding="async" />
+              <span class="film-title">Redeemed Zoomer on evangelicalism</span>
+              <span class="film-go">Watch</span>
+            </a>
+          </li>
+          <li>
+            <a data-film data-video href="https://www.youtube.com/watch?v=wxgMktVsQOw">
+              <img src="assets/program/mark-turnage.webp" width="480" height="270" alt="" loading="lazy" decoding="async" />
+              <span class="film-title">In conversation with Mark Turnage</span>
+              <span class="film-go">Watch</span>
+            </a>
+          </li>
+          <li>
+            <a data-film data-video href="https://www.youtube.com/watch?v=ZYwi4jgMHk8">
+              <img src="assets/program/self-help-books.webp" width="640" height="360" alt="" loading="lazy" decoding="async" />
+              <span class="film-title">Why I spent $3,000 on self-help books</span>
+              <span class="film-go">Watch</span>
+            </a>
+          </li>
+        </ol>
+        <p class="channels">
+          More on
+          <a href="https://www.youtube.com/@Jake_Burnitz" data-film>my channel</a>
+          and on
+          <a href="https://www.youtube.com/@burnfilmz1611" data-film>BurnFilmz</a>.
+        </p>
+      </section>
+
+      <section id="about" class="sheet about" data-section="about" aria-labelledby="about-title">
+        <h2 id="about-title"><span>About</span></h2>
+        <p class="kind">Contact and code</p>
+        <p class="about-lead">
+          I’m Jake Burnitz, an independent software developer. I build
+          open-source tools for working with AI agents, and I make videos.
+        </p>
+        <div class="about-more">
+          <p>
+            BurnOS and Mnemosyne are built to work together: BurnOS is the
+            voice, and Mnemosyne is what it remembers. The Universal AI Skills
+            Library is a separate project that gives Codex, Claude Code,
+            Cursor and other agents one shared set of skills.
+          </p>
+          <p>
+            The code for all three is public, and so is
+            <a href="https://github.com/onfire7777/jake-burnitz-portfolio"
+              >the code for this site</a
+            >.
+          </p>
         </div>
-      </div>
-    </footer>
-    <aside class="sound" aria-label="Soundtrack">
+        <dl class="facts reach" id="contact">
+          <div>
+            <dt>GitHub</dt>
+            <dd><a href="https://github.com/onfire7777">onfire7777</a></dd>
+          </div>
+          <div>
+            <dt>YouTube</dt>
+            <dd><a href="https://www.youtube.com/@Jake_Burnitz">@Jake_Burnitz</a></dd>
+          </div>
+          <div>
+            <dt>BurnFilmz</dt>
+            <dd><a href="https://www.youtube.com/@burnfilmz1611">@burnfilmz1611</a></dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="colophon" id="links" data-section="links">
+      <p>
+        Set in Besley, Special Gothic and TT2020. The three objects are
+        drawn live with three.js.
+      </p>
       <button
         type="button"
-        class="sound-toggle"
-        aria-expanded="false"
-        aria-controls="music"
-        aria-label="Open soundtrack player for Lose You by Drake"
+        class="analytics-control"
+        data-analytics-control
+        hidden
       >
-        <i class="vinyl" aria-hidden="true"></i>Drake · Lose You
-        <span aria-hidden="true">+</span>
+        Analytics preferences
       </button>
-      <div class="sound-panel" id="music" hidden>
-        <div id="spotify"></div>
-        <a
-          href="https://open.spotify.com/track/2Na0z2gfN67Rzf0vp74Wi3"
-          target="_blank"
-          rel="noopener"
-          >Open in Spotify <span class="arrow" aria-hidden="true"></span></a
-        >
-      </div>
-    </aside>
+      <a href="#top">Back to top</a>
+    </footer>
+
     <dialog id="video-dialog" aria-labelledby="video-title">
       <div class="video-heading">
         <h2 id="video-title">Video</h2>
         <form method="dialog"><button type="submit" autofocus>Close</button></form>
       </div>
       <div id="video-player"></div>
-      <a id="video-source" href="https://www.youtube.com/@Jake_Burnitz" target="_blank" rel="noopener">Watch on YouTube <span class="arrow" aria-hidden="true"></span></a>
+      <a id="video-source" href="https://www.youtube.com/@Jake_Burnitz" target="_blank" rel="noopener">Watch on YouTube</a>
     </dialog>
     <script type="module" src="./analytics/portfolio.js"></script>
   </body>

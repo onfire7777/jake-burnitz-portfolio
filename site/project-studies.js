@@ -10,7 +10,8 @@ let studio,
   failed = false,
   active,
   frame = 0,
-  lastDraw = 0;
+  lastDraw = 0,
+  slow = 0;
 
 function still() {
   return reduced.matches || navigator.connection?.saveData === true || failed;
@@ -28,6 +29,17 @@ function releaseCanvas() {
 function requestDraw() {
   if (!frame && !document.hidden && !still() && visible.size)
     frame = requestAnimationFrame(draw);
+}
+// A browser with no graphics chip to draw on takes a sixth of a second over
+// each frame of an object, and scrolling stutters for it. Four slow frames in
+// a row and the page keeps to the two stills for the rest of the visit.
+function watch(drawn) {
+  requestAnimationFrame((next) => {
+    slow = next - drawn > 50 ? slow + 1 : 0;
+    if (slow < 4 || failed) return;
+    failed = true;
+    releaseCanvas();
+  });
 }
 function prepare() {
   if (studio || still()) return Promise.resolve();
@@ -126,6 +138,7 @@ function draw(now) {
       chosen.stage.classList.add("study-live");
       chosen.drawn = { phase: chosen.phase, turn, w, h };
       lastDraw = now;
+      watch(now);
     } catch {
       failed = true;
       releaseCanvas();

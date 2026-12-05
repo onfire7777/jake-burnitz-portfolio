@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Study labels</title>
+    <!-- Every piece of lettering the three objects carry, set here as flat
+         artwork and baked into one texture per object by bake-labels.mjs.
+         All of it sits on paper: typed sheets and cards, label inserts, a
+         meter face. Sizes are texture pixels. -->
+    <style>
+      @font-face {
+        font-family: "Typed";
+        src: url("../type/tt2020-style-e.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Besley";
+        src: url("../../site/assets/type/besley.woff2") format("woff2");
+        font-weight: 400 900;
+        font-stretch: 75% 100%;
+      }
+      /* The lettering of the Prussian state railways, drawing IV 44: what a
+         machine's own plates, dials and scales are marked in. */
+      @font-face {
+        font-family: "Preussische";
+        src: url("../type/wiegel/Pr_IV_44_Ausg3.otf") format("opentype");
+      }
+      @font-face {
+        font-family: "Special Gothic";
+        src: url("../../site/assets/type/special-gothic.woff2") format("woff2");
+        font-weight: 400 700;
+        font-stretch: 75% 125%;
+      }
+      :root {
+        --paper: #efe7d3;
+        --label: #f4eede;
+        --ink: #2a2622;
+        --red: #b5412f;
+        --blue: #86a5c0;
+        --stamp: #7c1d39;
+        --oxblood: #7a1d2c;
+      }
+      body {
+        margin: 0;
+        background: #777;
+      }
+      p,
+      pre {
+        margin: 0;
+      }
+      .atlas {
+        position: relative;
+        overflow: hidden;
+        background: var(--paper);
+        margin-bottom: 24px;
+      }
+      .atlas > [data-label] {
+        position: absolute;
+        box-sizing: border-box;
+        overflow: hidden;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      .typed {
+        font-family: "Typed", monospace;
+        font-feature-settings: "calt";
+        white-space: pre;
+        color: var(--ink);
+        /* A ribbon leaves a little ink around each letter. */
+        text-shadow: 0 0 0.7px rgba(42, 38, 34, 0.55);
+      }
+      .insert {
+        display: grid;
+        place-items: center;
+        text-align: center;
+        background: var(--label) !important;
+      }
+
+      /* BurnOS: the sheet in the machine */
+      #voice {
+        width: 1024px;
+        height: 1136px;
+      }
+      [data-label="sheet"] {
+        left: 8px;
+        top: 8px;
+        width: 880px;
+        height: 780px;
+        padding: 58px 0 0 80px;
+        font-size: 72px;
+        line-height: 108px;
+      }
+      .struck {
+        position: relative;
+      }
+      /* The heading is underlined the way a typist does it: back up and
+         strike the underscore over each letter. */
+      .struck::after {
+        content: attr(data-rule);
+        position: absolute;
+        left: 0;
+        top: -0.06em;
+      }
+      [data-label="scale"] {
+        left: 8px;
+        top: 804px;
+        width: 1000px;
+        height: 30px;
+        background: var(--label) !important;
+      }
+      [data-label="dial"] {
+        left: 8px;
+        top: 850px;
+        width: 420px;
+        height: 240px;
+        background: var(--label) !important;
+      }
+      /* The rating plate: dark letters on a silver ground, as on an anodised
+         nameplate. It says what the machine is. */
+      [data-label="plate"] {
+        left: 444px;
+        top: 850px;
+        width: 570px;
+        height: 112px;
+        display: grid;
+        place-content: center;
+        gap: 9px;
+        text-align: center;
+        background: #c9cac0 !important;
+        font: 30px/1 "Preussische", sans-serif;
+        letter-spacing: 0.035em;
+      }
+      [data-label="plate"] b {
+        font-weight: 400;
+        font-size: 48px;
+        letter-spacing: 0.02em;
+      }
+
+      /* Mnemosyne: the card it hands back, the guide tabs, the drawer label */
+      #memory {
+        width: 1024px;
+        height: 800px;
+      }
+      [data-label="card"] {
+        left: 8px;
+        top: 8px;
+        width: 880px;
+        height: 545px;
+        background:
+          linear-gradient(var(--red), var(--red)) 0 100px / 100% 3px no-repeat,
+          repeating-linear-gradient(
+              to bottom,
+              transparent 0 62px,
+              var(--blue) 62px 64px
+            )
+            0 103px / 100% 448px no-repeat,
+          var(--paper) !important;
+      }
+      .card-head {
+        position: absolute;
+        left: 46px;
+        top: 30px;
+        font-size: 56px;
+        line-height: 64px;
+      }
+      .card-body {
+        position: absolute;
+        left: 46px;
+        top: 113px;
+        font-size: 56px;
+        line-height: 64px;
+      }
+      .stamp {
+        position: absolute;
+        right: 40px;
+        top: 26px;
+        padding: 6px 15px 4px;
+        border: 4px solid var(--stamp);
+        border-radius: 6px;
+        color: var(--stamp);
+        font: 700 40px/1 "Special Gothic", sans-serif;
+        font-stretch: 75%;
+        letter-spacing: 0.07em;
+        transform: rotate(-4deg);
+        filter: url(#ink);
+      }
+      .tab {
+        width: 236px;
+        height: 76px;
+        top: 569px;
+        font-size: 30px;
+        line-height: 1;
+        padding-top: 4px;
+      }
+      [data-label="drawer"] {
+        left: 8px;
+        top: 661px;
+        width: 480px;
+        height: 132px;
+        font-size: 37px;
+        line-height: 46px;
+      }
+
+      /* Skills library: the spines on the shelf, the cover of the one pulled */
+      #skills {
+        width: 1024px;
+        height: 1024px;
+      }
+      .spine {
+        top: 8px;
+        width: 52px;
+        height: 424px;
+        writing-mode: vertical-rl;
+        font-size: 33px;
+        line-height: 52px;
+        padding-top: 13px;
+        background: var(--label) !important;
+      }
+      [data-label="cover"] {
+        left: 8px;
+        top: 448px;
+        width: 440px;
+        height: 560px;
+        padding: 48px 0 0 44px;
+        background: var(--label) !important;
+      }
+      [data-label="cover"]::before,
+      [data-label="cover"]::after {
+        content: "";
+        position: absolute;
+        inset: 12px;
+        border: 3px solid var(--oxblood);
+      }
+      [data-label="cover"]::after {
+        inset: 19px;
+        border-width: 1px;
+      }
+      .cover-name {
+        font-size: 68px;
+        line-height: 80px;
+      }
+      .cover-rule {
+        width: 96px;
+        height: 3px;
+        margin: 26px 0 22px;
+        background: var(--oxblood);
+      }
+      .cover-says {
+        width: 340px;
+        font: 450 27px/1.24 "Special Gothic", sans-serif;
+        letter-spacing: 0.002em;
+      }
+      .cover-foot {
+        position: absolute;
+        left: 44px;
+        bottom: 40px;
+        font: 400 19px/1 "Special Gothic", sans-serif;
+        letter-spacing: 0.01em;
+        color: #5a5148;
+      }
+      [data-label="router"] {
+        left: 464px;
+        top: 448px;
+        width: 420px;
+        height: 96px;
+        font-size: 46px;
+        line-height: 1;
+        padding-top: 5px;
+      }
+      [data-label="range"] {
+        left: 464px;
+        top: 560px;
+        width: 300px;
+        height: 84px;
+        font-size: 40px;
+        line-height: 1;
+        padding-top: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute">
+      <!-- Uneven ink for the rubber stamp. -->
+      <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="grain" />
+        <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.36" result="holes" />
+        <feComposite in="SourceGraphic" in2="holes" operator="in" />
+      </filter>
+    </svg>
+
+    <section class="atlas" id="voice">
+      <pre data-label="sheet" class="typed" data-typed><span class="struck" data-rule="_______________">AURORA WORKSHOP</span>
+Planning brief
+
+Level   Beginner
+Length  90 minutes
+Budget  $600</pre>
+      <div data-label="scale"></div>
+      <div data-label="dial"></div>
+      <p data-label="plate"><b>Voice assistant</b><span>for Windows 10 and 11</span></p>
+    </section>
+
+    <section class="atlas" id="memory">
+      <div data-label="card">
+        <p class="typed card-head">SCROLL FIX</p>
+        <p class="stamp">22 NOV 2026</p>
+        <pre class="typed card-body">Removed the animation that
+nudged whole sections up
+as they came into view.
+
+Source  commit 75fac24</pre>
+      </div>
+      <p data-label="tab-evidence" class="typed insert tab" style="left: 8px">EVIDENCE</p>
+      <p data-label="tab-beliefs" class="typed insert tab" style="left: 260px">BELIEFS</p>
+      <p data-label="tab-procedures" class="typed insert tab" style="left: 512px">PROCEDURES</p>
+      <p data-label="tab-lessons" class="typed insert tab" style="left: 764px">LESSONS</p>
+      <p data-label="drawer" class="typed insert">MNEMOSYNE
+Evidence ledger</p>
+    </section>
+
+    <section class="atlas" id="skills">
+      <div data-label="cover">
+        <pre class="typed cover-name">research-
+paper-
+review</pre>
+        <div class="cover-rule"></div>
+        <p class="cover-says">Review and analyze academic research papers.</p>
+        <p class="cover-foot">Universal AI Skills Library</p>
+      </div>
+      <p data-label="router" class="typed insert">skill-router</p>
+      <p data-label="range" class="typed insert">REP – RET</p>
+    </section>
+
+    <script type="module">
+      import { shelf } from "./shelf.js";
+      const svg = (w, h, body) =>
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
+
+      // Spines, in shelf order, reading top to bottom.
+      const skills = document.querySelector("#skills");
+      shelf.forEach(([name], i) => {
+        const spine = document.createElement("p");
+        spine.dataset.label = "spine-" + name;
+        spine.className = "typed spine";
+        spine.style.left = 8 + i * 54 + "px";
+        spine.textContent = name;
+        skills.append(spine);
+      });
+
+      // The paper scale on the bail: a tick per space, a figure every ten.
+      {
+        let marks = "";
+        for (let i = 0; i <= 80; i++) {
+          const x = 20 + i * 12,
+            tall = i % 10 === 0 ? 13 : i % 5 === 0 ? 9 : 5;
+          marks += `<rect x="${x - 0.75}" y="${30 - tall}" width="1.5" height="${tall}" fill="#2a2622"/>`;
+          if (i % 10 === 0 && i > 0 && i < 80)
+            marks += `<text x="${x + 4}" y="12.5" font-family="Preussische" font-size="14.5" fill="#2a2622">${i}</text>`;
+        }
+        document.querySelector('[data-label="scale"]').innerHTML = svg(1000, 30, marks);
+      }
+
+      // The meter: a VU scale, where a deflection is in proportion to voltage,
+      // so 0 sits at 71 per cent of the sweep and the red runs from there to +3.
+      {
+        const cx = 210,
+          cy = 318,
+          sweep = 38;
+        const at = (db) => -sweep + 2 * sweep * (10 ** (db / 20) / 10 ** (3 / 20));
+        const spot = (deg, r) => [
+          cx + r * Math.sin((deg * Math.PI) / 180),
+          cy - r * Math.cos((deg * Math.PI) / 180),
+        ];
+        const arc = (from, to, r) => {
+          const [x0, y0] = spot(from, r),
+            [x1, y1] = spot(to, r);
+          return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`;
+        };
+        let face = `<path d="${arc(at(-20), at(0), 236)}" fill="none" stroke="#2a2622" stroke-width="3"/>`;
+        face += `<path d="${arc(at(0), at(3), 232)}" fill="none" stroke="#b5412f" stroke-width="11"/>`;
+        for (const db of [-20, -10, -7, -5, -3, -2, -1, 0, 1, 2, 3]) {
+          const deg = at(db),
+            red = db > 0,
+            [x0, y0] = spot(deg, 236),
+            [x1, y1] = spot(deg, db === 0 ? 262 : 254),
+            [tx, ty] = spot(deg, 278);
+          face += `<line x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}" stroke="${red ? "#b5412f" : "#2a2622"}" stroke-width="${db === 0 ? 3.5 : 2.5}"/>`;
+          face += `<text x="${tx.toFixed(2)}" y="${ty.toFixed(2)}" text-anchor="middle" dominant-baseline="central" transform="rotate(${deg.toFixed(2)} ${tx.toFixed(2)} ${ty.toFixed(2)})" font-family="Preussische" font-size="23" fill="${red ? "#b5412f" : "#2a2622"}">${Math.abs(db)}</text>`;
+        }
+        const [mx, my] = spot(-sweep - 5.5, 278),
+          [px, py] = spot(sweep + 6, 278);
+        face += `<text x="${mx.toFixed(2)}" y="${my.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="Preussische" font-size="32" fill="#2a2622">–</text>`;
+        face += `<text x="${px.toFixed(2)}" y="${py.toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="Preussische" font-size="26" fill="#b5412f">+</text>`;
+        face += `<text x="${cx}" y="168" text-anchor="middle" font-family="Besley" font-weight="800" font-size="40" fill="#2a2622">VU</text>`;
+        document.querySelector('[data-label="dial"]').innerHTML = svg(420, 240, face);
+      }
+      document.documentElement.dataset.ready = "true";
+    </script>
+  </body>
+</html>

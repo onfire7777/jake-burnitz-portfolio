@@ -1,0 +1,20 @@
+{
+  "memory": {
+    "version": "28878c5d1b",
+    "bodies": 14,
+    "faces": 11586,
+    "bytes": 140400
+  },
+  "skills": {
+    "version": "575793e132",
+    "bodies": 53,
+    "faces": 20918,
+    "bytes": 263652
+  },
+  "voice": {
+    "version": "ac6ef26d4f",
+    "bodies": 40,
+    "faces": 35734,
+    "bytes": 452012
+  }
+}
