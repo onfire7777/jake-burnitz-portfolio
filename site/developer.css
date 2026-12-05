@@ -211,9 +211,15 @@ code {
   padding-bottom: 46vh;
   padding-bottom: 46svh;
 }
-.stack .sheet.is-past {
+.stack .sheet.is-past,
+.stack .sheet.is-held {
   position: relative;
   top: auto;
+}
+/* The sheet that holds keyboard focus is held in its place too (see
+   stackSheets), and a focused control keeps clear of the window's edges. */
+.sheet :focus-visible {
+  scroll-margin-block: 28px;
 }
 .stack .opening,
 .stack .about {
@@ -237,6 +243,11 @@ code {
   gap: clamp(18px, 2.4vw, 40px);
   padding-top: clamp(16px, 1.7vw, 28px);
   font-size: 0.9375rem;
+  /* The name below is set so large that the boxes of its letters reach up
+     over this row. Without its own layer the links here could not be
+     clicked: the pointer landed on the empty top of a letter instead. */
+  position: relative;
+  z-index: 1;
 }
 .role {
   margin-right: auto;
@@ -564,6 +575,15 @@ code.said {
   font-size: 0.9375rem;
 }
 
+/* The stage is pulled past its own row (see .stage), so the empty foot of
+   its frame lies over the top of the row below. That row sits above it, or
+   the pointer lands on the frame instead of on a link. */
+.about-it,
+.facts,
+.links {
+  position: relative;
+  z-index: 1;
+}
 .about-it {
   grid-column: 1 / 6;
   grid-row: 3;
