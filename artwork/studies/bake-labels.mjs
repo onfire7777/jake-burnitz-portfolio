@@ -11,6 +11,7 @@ const types = {
   html: "text/html",
   js: "text/javascript",
   woff2: "font/woff2",
+  otf: "font/otf",
 };
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_BIN,
@@ -37,7 +38,7 @@ try {
   await page.waitForSelector("html[data-ready]");
   await page.evaluate(() => document.fonts.ready);
   const missing = await page.evaluate(() =>
-    ['72px "Typed"', '900 54px "Besley"', '450 27px "Special Gothic"'].filter(
+    ['72px "Typed"', '800 40px "Besley"', '30px "Preussische"'].filter(
       (font) => !document.fonts.check(font),
     ),
   );
