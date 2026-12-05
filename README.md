@@ -12,7 +12,7 @@ For an HTTP preview, run this command from the repository root:
 python3 -m http.server 8000 --directory site
 ```
 
-Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and artwork. The acoustic bar, evidence wafers, and routing switch respond to native scroll and to the sentence beside each one, which is a native disclosure and works from the keyboard and without JavaScript. Reduced-motion and fallback modes show rendered poses of the same objects. The soundtrack in the masthead loads Spotify after the initial render. The browser and Spotify determine autoplay and preview availability.
+Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and artwork. The typewriter, the card index and the shelf of manuals respond to native scroll and to the sentence beside each one, which is a native disclosure and works from the keyboard and without JavaScript. Reduced-motion and fallback modes show rendered poses of the same objects. The soundtrack in the masthead loads Spotify after the initial render. The browser and Spotify determine autoplay and preview availability.
 
 ## Edit and deploy
 
@@ -26,13 +26,27 @@ npx wrangler deploy
 
 ## Type
 
-The site is set in two open-source families from GitHub, both under the SIL Open Font License: [Mona Sans](https://github.com/github/mona-sans) for text and display, and [Monaspace Xenon](https://github.com/githubnext/monaspace) for commands and commit hashes. The files in `site/assets/type/` are Latin subsets. Because both licences reserve the font names, the subsets are renamed JB Grotesk and JB Mono, and each sits beside its licence.
+The site is set in three open-source faces, each under the SIL Open Font License: [Besley](https://github.com/indestructible-type/Besley) by Owen Earl, a Clarendon, for the name and the titles; [Special Gothic](https://github.com/google/fonts/tree/main/ofl/specialgothic) by Alistair McCready for text; and [TT2020](https://github.com/ctrlcctrlv/TT2020) by Fredrick Brennan, a typewriter face, for commands and commit hashes. The files in `site/assets/type/` are Latin subsets made with `pyftsubset`, and each sits beside its licence. None of the three licences reserves the font name, so the subsets keep their names.
 
 ## Project graphics
 
-The three project studies share one WebGL canvas. `artwork/studies/objects.js` defines the geometry and articulation. `artwork/studies/studio.js` supplies the camera, lighting, and materials. Run `node artwork/studies/build.mjs` after changing either source. The controller in `site/project-studies.js` selects the visible study and respects reduced motion and data-saving preferences.
+Each project has one object a visitor can read without knowing the software. BurnOS is a typewriter with a microphone where the keys would be: it types the planning brief from the sentence beside it, one letter at a time as the page scrolls. Mnemosyne is a card index that hands back one typed card with its source. The skills library is a shelf of manuals with a pointer on a rail that stops at one of them.
 
-The six fallback WebP images come from the same scene. With the site served locally and Playwright available, run `node artwork/studies/render-poses.mjs http://localhost:8000`. The script accepts the same `PLAYWRIGHT_MODULE` and `CHROME_BIN` environment variables as the studio capture tools.
+The three studies share one WebGL canvas. `artwork/studies/objects.js` defines the geometry and articulation. `artwork/studies/studio.js` supplies the camera, lighting, and materials.
+
+Every word on the objects is typeset, not drawn in the scene. `artwork/studies/labels.html` sets the typed sheet, the index card, the guide tabs, the spines and the plates in the site's own faces and in TT2020 Style E, a second cut of the typewriter face kept in `artwork/type/` because only the objects use it. `artwork/studies/bake-labels.mjs` photographs that page into one WebP sheet per object in `site/assets/developer/`. It also writes `artwork/studies/labels.json`: where each label sits, the line and letter pitch of the typed sheet, which the typewriter types to, and a digest of each sheet. The digest goes into the sheet's address, so a new sheet is never read from an old cache. The spines carry the names of fifteen neighbouring skills from the library, in folder order. `artwork/studies/shelf.js` lists them with the length of each one's `SKILL.md`, which sets how thick its manual is, and the number of files in its folder, which sets how tall it stands.
+
+With Playwright available, rebuild in this order. The bake reads the repository directly; the render needs the site served locally.
+
+```sh
+node artwork/studies/bake-labels.mjs    # after changing labels.html or shelf.js
+node artwork/studies/build.mjs          # after changing any source or the labels
+node artwork/studies/render-poses.mjs http://localhost:8000
+```
+
+The last command redraws the six fallback WebP images from the same scene. Images are cached for a day, so raise the `?v=` number on their addresses in `site/index.html` and `site/404.html` when they change. The bake and the render accept the same `PLAYWRIGHT_MODULE` and `CHROME_BIN` environment variables as the studio capture tools.
+
+The controller in `site/project-studies.js` selects the visible study and respects reduced motion and data-saving preferences. It also times its own frames. If four in a row take longer than 50 ms, which is what happens when a browser has no graphics chip to draw on, it keeps to the stills for the rest of the visit, so the objects never cost the page its scrolling.
 
 ## Prior studio artwork
 

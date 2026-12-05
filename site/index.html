@@ -18,7 +18,7 @@
     <meta property="og:url" content="https://jakeburnitz.me/" />
     <meta
       property="og:image"
-      content="https://jakeburnitz.me/assets/developer/social-preview.webp?v=bench"
+      content="https://jakeburnitz.me/assets/developer/social-preview.webp?v=6"
     />
     <meta property="og:image:type" content="image/webp" />
     <meta property="og:image:width" content="1200" />
@@ -33,7 +33,8 @@
       href="assets/installation/jb-tape.svg"
       type="image/svg+xml"
     />
-    <link rel="preload" href="assets/type/jb-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/type/besley.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/type/special-gothic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="developer.css" fetchpriority="high" />
     <script defer src="developer.js"></script>
     <script defer src="developer-music.js"></script>
@@ -121,10 +122,10 @@
           class="stage"
           data-study-stage
           role="img"
-          aria-label="Machined acoustic bar with copper pins rising between ceramic slots."
+          aria-label="A pale green typewriter with a microphone where the keys would be. It is typing a planning brief for the Aurora workshop: level beginner, length 90 minutes, budget $600."
         >
           <img
-            src="assets/developer/study-voice.webp"
+            src="assets/developer/study-voice.webp?v=5"
             width="1120"
             height="720"
             alt=""
@@ -133,7 +134,7 @@
           <noscript
             ><img
               class="pose-open"
-              src="assets/developer/study-voice-open.webp"
+              src="assets/developer/study-voice-open.webp?v=5"
               width="1120"
               height="720"
               alt=""
@@ -199,10 +200,10 @@
           class="stage"
           data-study-stage
           role="img"
-          aria-label="Ivory cards on a copper wire open to reveal the commit for this portfolio’s scroll fix."
+          aria-label="A card index drawer labelled Mnemosyne, evidence ledger. One typed card stands up from it: Scroll fix, 22 November 2026. Removed the animation that nudged whole sections up as they came into view. Source, commit 75fac24."
         >
           <img
-            src="assets/developer/study-memory.webp?v=75fac24"
+            src="assets/developer/study-memory.webp?v=5"
             width="1120"
             height="720"
             alt=""
@@ -212,7 +213,7 @@
           <noscript
             ><img
               class="pose-open"
-              src="assets/developer/study-memory-open.webp?v=75fac24"
+              src="assets/developer/study-memory-open.webp?v=5"
               width="1120"
               height="720"
               alt=""
@@ -285,10 +286,10 @@
           class="stage"
           data-study-stage
           role="img"
-          aria-label="Three branching copper tracks on porcelain with a brass switch selecting a route."
+          aria-label="A shelf of fifteen manuals with the names of skills typed on their spines. A pointer marked skill-router runs along a rail above them and stops at research-paper-review, which comes out and shows its cover."
         >
           <img
-            src="assets/developer/study-skills.webp"
+            src="assets/developer/study-skills.webp?v=5"
             width="1120"
             height="720"
             alt=""
@@ -298,7 +299,7 @@
           <noscript
             ><img
               class="pose-open"
-              src="assets/developer/study-skills-open.webp"
+              src="assets/developer/study-skills-open.webp?v=5"
               width="1120"
               height="720"
               alt=""
@@ -309,16 +310,16 @@
           <summary data-study-control aria-controls="skills-answer">
             <span class="verb">Run</span>
             <code class="said"
-              >skill-router auto "Write a pattern matching function in
-              Gleam."</code
+              >skill-router auto "Review this research paper."</code
             >
           </summary>
           <div class="answer" id="skills-answer">
             <p>
               <span class="spoken"
                 >The router searches its own catalogue and Skills.sh, picks
-                one skill for the task and loads only that one. The rest of
-                the library stays out of the agent’s context.</span
+                one skill for the task, here research-paper-review, and
+                loads only that one. The rest of the library stays out of
+                the agent’s context.</span
               >
             </p>
           </div>
@@ -427,8 +428,8 @@
 
     <footer class="colophon" id="links" data-section="links">
       <p>
-        Set in Mona Sans and Monaspace Xenon. The three objects are drawn
-        live with three.js.
+        Set in Besley, Special Gothic and TT2020. The three objects are
+        drawn live with three.js.
       </p>
       <button
         type="button"

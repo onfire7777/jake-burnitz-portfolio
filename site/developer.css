@@ -1,21 +1,38 @@
 /* jakeburnitz.me
-   One family in two widths and a mono for things you would type. The page is
-   a stack of coloured sheets, one per project, like the paper sweeps the
-   three objects would be photographed on. Each sheet sets its own colours,
-   and on scroll the next sheet slides over the one before it. */
+   Three faces, each with one job. Besley, a Clarendon, sets the name and the
+   titles: the letter of reference books, record sleeves and index tabs.
+   Special Gothic, an American gothic, sets everything you read. TT2020, a
+   real typewriter, sets what you would type. The page is a stack of coloured
+   sheets, one per project, like the paper sweeps the three objects would be
+   photographed on. Each sheet sets its own colours, and on scroll the next
+   sheet slides over the one before it. */
 
 @font-face {
-  font-family: "JB Grotesk";
-  src: url("assets/type/jb-grotesk.woff2") format("woff2");
-  font-weight: 200 900;
+  font-family: "Besley";
+  src: url("assets/type/besley.woff2") format("woff2");
+  font-weight: 400 900;
+  font-stretch: 75% 100%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Special Gothic";
+  src: url("assets/type/special-gothic.woff2") format("woff2");
+  font-weight: 400 700;
   font-stretch: 75% 125%;
   font-display: swap;
 }
 @font-face {
-  font-family: "JB Mono";
-  src: url("assets/type/jb-mono.woff2") format("woff2");
+  font-family: "TT2020";
+  src: url("assets/type/tt2020.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
+}
+/* Arial drawn at the text face's width, so the lines break in the same places
+   before the font arrives and nothing moves when it does. */
+@font-face {
+  font-family: "Gothic fallback";
+  src: local("Arial"), local("Helvetica"), local("Liberation Sans");
+  size-adjust: 94%;
 }
 
 :root {
@@ -35,8 +52,9 @@
   --line: color-mix(in srgb, var(--ink) 17%, transparent);
   --pad: clamp(20px, 3.3vw, 64px);
   --gut: clamp(14px, 1.6vw, 30px);
-  --sans: "JB Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --mono: "JB Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display: "Besley", Rockwell, Georgia, serif;
+  --sans: "Special Gothic", "Gothic fallback", Arial, sans-serif;
+  --mono: "TT2020", "Courier New", Courier, monospace;
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   color-scheme: dark;
 }
@@ -103,9 +121,12 @@ button {
   padding: 0;
   cursor: pointer;
 }
+/* The typewriter is small on its body, so it is set larger to sit level with
+   the text around it. The line height keeps that from opening the line. */
 code {
   font-family: var(--mono);
-  font-size: 0.94em;
+  font-size: 1.14em;
+  line-height: 1;
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -298,14 +319,15 @@ code {
 }
 #name {
   grid-column: 1 / -1;
-  margin: clamp(22px, 3.4vw, 60px) 0 0 -0.035em;
-  /* The line is about 6.4em wide at this width and weight; the division makes it
+  margin: clamp(22px, 3.4vw, 60px) 0 0 -0.008em;
+  /* The ink of the line is 7.54em wide at this weight; the division makes it
      span the measure at every screen size. */
-  font-size: calc((100vw - 2 * var(--pad)) / 6.39);
-  font-weight: 620;
-  font-stretch: 125%;
+  font-size: calc((100vw - 2 * var(--pad)) / 7.54);
+  font-family: var(--display);
+  font-weight: 900;
+  font-stretch: 100%;
   line-height: 0.84;
-  letter-spacing: -0.024em;
+  letter-spacing: 0;
   /* Each letter is its own element so the opening can pass a change of
      weight through them. Browsers do not kern across elements, so kerning
      is off for the whole line rather than snapping in afterwards. */
@@ -313,10 +335,17 @@ code {
   white-space: nowrap;
 }
 #name > span + span {
-  margin-left: 0.2em;
+  margin-left: 0;
 }
 #name i {
   font-style: normal;
+}
+/* The two pairs Besley kerns in this line, set by hand for the reason above. */
+#name span:first-child i:nth-child(2) {
+  margin-left: -0.058em;
+}
+#name span:first-child i:nth-child(4) {
+  margin-left: -0.016em;
 }
 .statement {
   grid-column: 1 / 9;
@@ -325,7 +354,7 @@ code {
   font-size: clamp(1.6rem, 3.05vw, 3.4rem);
   font-weight: 460;
   line-height: 1.07;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .contents {
@@ -401,11 +430,12 @@ code {
   grid-column: 1 / 10;
   grid-row: 1;
   font-size: clamp(2.5rem, 6.7vw, 7.6rem);
-  font-weight: 620;
-  font-stretch: 125%;
-  line-height: 0.9;
-  letter-spacing: -0.022em;
-  margin-left: -0.035em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 100%;
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  margin-left: -0.016em;
   text-wrap: balance;
   position: relative;
   z-index: 1;
@@ -434,8 +464,10 @@ code {
      not its frame, on the grid. */
   margin: -5.2vw calc(var(--pad) * -1) -2.6vw 0;
 }
+/* A two-line title sits above the shelf, so this stage starts lower. */
 .plate-skills .stage {
-  margin-top: -2.4vw;
+  margin-top: 0.8vw;
+  margin-bottom: -4.4vw;
 }
 .stage > img {
   width: 100%;
@@ -512,13 +544,14 @@ code {
   font-size: clamp(1.4rem, 2.3vw, 2.5rem);
   font-weight: 460;
   line-height: 1.13;
-  letter-spacing: -0.024em;
-  text-indent: -0.42em;
+  letter-spacing: -0.008em;
+  /* The opening quotation mark hangs in the margin by its own width. */
+  text-indent: -0.38em;
 }
 code.said {
-  font-size: clamp(1.15rem, 1.85vw, 2rem);
-  line-height: 1.24;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.3rem, 2.1vw, 2.3rem);
+  line-height: 1.26;
+  letter-spacing: -0.01em;
   text-indent: 0;
 }
 .answer {
@@ -579,14 +612,8 @@ code.said {
   }
 }
 @keyframes signal {
-  0% {
-    font-weight: 240;
-  }
-  45% {
-    font-weight: 790;
-  }
-  100% {
-    font-weight: 620;
+  from {
+    font-weight: 400;
   }
 }
 @keyframes turn {
@@ -761,7 +788,7 @@ code.said {
   font-size: clamp(1.3rem, 2.1vw, 2.2rem);
   font-weight: 460;
   line-height: 1.14;
-  letter-spacing: -0.022em;
+  letter-spacing: -0.008em;
 }
 .film-list {
   grid-column: 1 / -1;
@@ -791,7 +818,7 @@ code.said {
   font-size: clamp(1.25rem, 2.3vw, 2.5rem);
   font-weight: 500;
   line-height: 1.1;
-  letter-spacing: -0.026em;
+  letter-spacing: -0.01em;
 }
 .film-go {
   grid-column: 11 / -1;
@@ -828,7 +855,7 @@ code.said {
   font-size: clamp(1.6rem, 3.05vw, 3.4rem);
   font-weight: 460;
   line-height: 1.07;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 .about-more {
@@ -939,11 +966,12 @@ body > .masthead {
 }
 .not-found h1 {
   font-size: clamp(2.5rem, 6.7vw, 7.6rem);
-  font-weight: 620;
-  font-stretch: 125%;
-  line-height: 0.9;
-  letter-spacing: -0.022em;
-  margin-left: -0.035em;
+  font-family: var(--display);
+  font-weight: 800;
+  font-stretch: 100%;
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  margin-left: -0.016em;
 }
 .not-found p {
   margin-top: 1.6rem;
@@ -994,17 +1022,27 @@ body > .masthead {
     margin-top: auto;
     padding-top: 44px;
   }
+  /* Stacked, the name is set in the condensed cut so two short lines can
+     stand as tall as a poster. The longer line is 3.32em wide there. */
   #name {
-    font-size: calc((100vw - 2 * var(--pad)) / 3.67);
+    font-size: calc((100vw - 2 * var(--pad)) / 3.32);
+    font-stretch: 75%;
     line-height: 0.86;
     white-space: normal;
     margin-top: 34px;
+    margin-left: 0;
   }
   #name > span {
     display: block;
   }
-  #name > span + span {
-    margin-left: 0;
+  #name > span:first-child {
+    margin-left: -0.008em;
+  }
+  #name span:first-child i:nth-child(2) {
+    margin-left: -0.029em;
+  }
+  #name span:first-child i:nth-child(4) {
+    margin-left: -0.008em;
   }
   .statement {
     margin-top: 34px;
@@ -1069,10 +1107,10 @@ body > .masthead {
   }
   .said {
     font-size: clamp(1.5rem, 6.2vw, 2.4rem);
-    padding-left: 0.42em;
+    padding-left: 0.38em;
   }
   code.said {
-    font-size: clamp(1.1rem, 4.7vw, 1.9rem);
+    font-size: clamp(1.15rem, 5vw, 2rem);
     padding-left: 0;
   }
   .ask summary {
