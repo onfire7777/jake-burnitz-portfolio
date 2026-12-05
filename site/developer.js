@@ -89,7 +89,6 @@ function stackSheets() {
       for (const entry of entries) {
         const covered = entry.target.parentElement.previousElementSibling;
         covered.classList.toggle("is-past", !entry.isIntersecting);
-        if (entry.isIntersecting) uncover(document.activeElement);
       }
     },
     { rootMargin: "50% 0px 0px 0px" },
@@ -105,18 +104,24 @@ function stackSheets() {
     edges.observe(edge);
   }
   document.documentElement.classList.toggle("stack", !calm.matches);
-  // Keyboard focus never lands underneath the sheet that is sliding over.
-  function uncover(target) {
+  // Keyboard focus never lands underneath the sheet that is sliding over, or
+  // above the window in a sheet that has stopped. The sheet that holds the
+  // focus goes back to its place in the page, like one the reader is past,
+  // and the focused control is then brought into view the ordinary way.
+  function hold(target) {
     const sheet = target?.closest?.("main > .sheet");
-    const next = sheet?.nextElementSibling;
-    if (!next || !target.matches(":focus-visible")) return;
-    const hidden =
-      target.getBoundingClientRect().bottom - next.getBoundingClientRect().top;
-    if (hidden > -12) scrollBy({ top: -(hidden + 32), behavior: "instant" });
+    const byKeyboard = Boolean(sheet) && target.matches(":focus-visible");
+    for (const other of sheets)
+      other.classList.toggle("is-held", byKeyboard && other === sheet);
+    if (byKeyboard)
+      requestAnimationFrame(() =>
+        target.scrollIntoView({ block: "nearest", behavior: "instant" }),
+      );
   }
-  document.addEventListener("focusin", (event) =>
-    requestAnimationFrame(() => uncover(event.target)),
-  );
+  document.addEventListener("focusin", (event) => hold(event.target));
+  document.addEventListener("focusout", (event) => {
+    if (!event.relatedTarget) hold(null);
+  });
   calm.addEventListener("change", () =>
     document.documentElement.classList.toggle("stack", !calm.matches),
   );
