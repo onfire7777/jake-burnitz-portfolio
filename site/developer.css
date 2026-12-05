@@ -36,22 +36,40 @@
 }
 
 :root {
-  /* The six papers. BurnOS takes the blue of its own orb. */
+  /* Colour. Six papers and nothing else: every colour on the page is one of
+     them or is made from two of them by a rule. BurnOS takes the blue of its
+     own orb. */
   --pine: #0e3a31;
   --blue: #1f38b3;
   --wine: #5f1a2b;
   --ochre: #dca43a;
   --black: #0e0e0c;
   --ivory: #f1efe6;
-  --pine-soft: #a8b7ac;
-  --pine-line: color-mix(in srgb, var(--ivory) 17%, transparent);
-  /* The sheet in use. Pine is the house colour and the default. */
+  /* Brass is the ochre paper's own hue, lifted (OKLCH lightness 0.82) until
+     it reads on all four dark papers: 5.2:1 on the blue, the hardest. It is
+     the brass of the three objects' fittings. */
+  --brass: #f2b952;
+  /* A sheet sets five roles.
+     ground  its paper.
+     ink     ivory on a dark paper; on a light one the dark paper that suits
+             it (black on ochre, pine on ivory).
+     soft    the ink with 24% of the paper mixed in (OKLab), which leaves
+             quiet text at 5.3:1 or better on every sheet.
+     accent  brass on a dark paper, wine on a light one.
+     line    the ink at a share that draws a rule of the same strength
+             (about 1.5:1) on every paper.
+     Pine is the house paper and the default. */
   --ground: var(--pine);
-  --deep: #0a2c25;
   --ink: var(--ivory);
   --soft: var(--pine-soft);
-  --accent: #e39a66;
-  --line: color-mix(in srgb, var(--ink) 17%, transparent);
+  --accent: var(--brass);
+  --line: var(--pine-line);
+  /* The opening's contents rows change their paper on hover and keep the
+     opening's own quiet text and rule, so those two have names. */
+  --pine-soft: color-mix(in oklab, var(--ivory) 76%, var(--pine));
+  --pine-line: color-mix(in srgb, var(--ivory) 17%, transparent);
+  /* A panel that sits on the house paper: pine, 0.06 darker. */
+  --deep: #082922;
   --display: "Besley", Rockwell, Georgia, serif;
   --sans: "Special Gothic", "Gothic fallback", Arial, sans-serif;
   --mono: "TT2020", "Courier New", Courier, monospace;
@@ -104,7 +122,7 @@ body {
 }
 ::selection {
   background: var(--accent);
-  color: var(--deep);
+  color: var(--ground);
 }
 /* Running text never ends a paragraph on one short word. */
 p {
@@ -181,47 +199,35 @@ code {
   background: var(--ground);
   color: var(--ink);
 }
-.sheet ::selection {
-  background: var(--accent);
-  color: var(--ground);
-}
 .plate-voice,
 .to-voice {
   --ground: var(--blue);
-  --deep: #17298a;
-  --soft: #bcc6ef;
-  --accent: #ffb27d;
+  --soft: color-mix(in oklab, var(--ivory) 76%, var(--blue));
 }
 .plate-memory,
 .to-memory {
   --ground: var(--wine);
-  --deep: #45101d;
-  --soft: #dcb9b4;
-  --accent: #f2b56b;
+  --soft: color-mix(in oklab, var(--ivory) 76%, var(--wine));
 }
 .plate-skills,
 .to-skills {
   --ground: var(--ochre);
-  --deep: #c8922a;
-  --ink: #1b1505;
-  --soft: #4d3b0b;
-  --accent: #7a1d2c;
+  --ink: var(--black);
+  --soft: color-mix(in oklab, var(--black) 76%, var(--ochre));
+  --accent: var(--wine);
   --line: color-mix(in srgb, var(--ink) 26%, transparent);
   color-scheme: light;
 }
 .films,
 .to-films {
   --ground: var(--black);
-  --deep: #000;
-  --soft: #a5a59b;
-  --accent: #ff5a3c;
+  --soft: color-mix(in oklab, var(--ivory) 76%, var(--black));
 }
 .about {
   --ground: var(--ivory);
-  --deep: #e4e1d4;
   --ink: var(--pine);
-  --soft: #4a6058;
-  --accent: #b3401c;
+  --soft: color-mix(in oklab, var(--pine) 76%, var(--ivory));
+  --accent: var(--wine);
   --line: color-mix(in srgb, var(--ink) 22%, transparent);
   color-scheme: light;
 }
@@ -399,7 +405,7 @@ code {
   align-self: end;
   margin-top: var(--lead);
   font-size: var(--t-small);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 .contents li {
   /* The row keeps the opening sheet's rule; the strip shows the sheet the
@@ -925,6 +931,18 @@ code.said {
 .about {
   padding-bottom: clamp(90px, 11vw, 190px);
 }
+/* The last sheet mirrors the first: the large line at the head, the detail
+   at the foot, the paper between them left empty. */
+@media (min-width: 901px) {
+  .about {
+    grid-template-rows: auto auto 1fr;
+    padding-bottom: var(--pad);
+  }
+  .about-more,
+  .facts.reach {
+    align-self: end;
+  }
+}
 .facts.reach {
   grid-column: 7 / 11;
   margin-top: var(--gap);
@@ -1017,10 +1035,13 @@ body > .masthead {
 .not-found .status {
   color: var(--soft);
 }
+/* The picture runs off the right edge like the stages do, so the object's
+   shadow leaves the page instead of stopping at the margin. */
 .not-found img {
   grid-column: 6 / -1;
   grid-row: 1;
-  margin-right: calc(var(--pad) * -1);
+  width: calc(100% + var(--pad));
+  max-width: none;
 }
 
 /* Narrow screens get their own arrangement: one column, the object first
