@@ -172,24 +172,31 @@ def brackets(s, sweep):
     return names
 
 
-def label_holder(s, name, plane, w, h, ww, wh, depth=2.2):
-    """Stamped label frame w x h with window ww x wh, `depth` proud; plane: sketch kwargs at the face (sunk 0.5)."""
+def label_holder(s, name, plane, w, h, ww, wh, depth=2.5, pocket=None):
+    """Stamped label frame w x h with window ww x wh, `depth` proud; plane: sketch kwargs at the face (sunk 0.5).
+    pocket (pw, ph): a 1.0-deep pocket in the back of the frame for the label lying on the face."""
     s.ex("sketch.create", **plane)
     s.ex("sketch.rectangle.rounded", p0=[-w / 2, -h / 2], p1=[w / 2, h / 2], radius=1.8)
     s.ex("sketch.rectangle.rounded", p0=[-ww / 2, -wh / 2], p1=[ww / 2, wh / 2], radius=0.8)
     s.ex("sketch.finish")
     s.ex("solid.extrude", sketch=plane["name"], distance=depth + 0.5, operation="new", body_name=name, name=name + "-frame")
+    if pocket:
+        pk = dict(plane=plane["plane"], name=plane["name"] + "Pocket")
+        s.ex("sketch.create", **pk)
+        s.ex("sketch.rectangle.center", center=[0, 0], corner=[pocket[0] / 2, pocket[1] / 2])
+        s.ex("sketch.finish")
+        s.ex("solid.extrude", sketch=pk["name"], distance=1.5, operation="cut", targets=[name], name=name + "-pocket")  # 1.0 behind the face plane
 
 
 def range_holder(s):
     N = "frame.range-holder.brass"
-    pl = dict(plane={"origin": [XE - 0.5, 47.5, 132], "x_dir": [0, -1, 0], "y_dir": [0, 0, 1]}, name="RangeHolder")
-    # x_dir -Y, y_dir +Z  -> normal = x_dir x y_dir = (-1)(...) = +X: out of the right end
-    label_holder(s, N, pl, 70, 24, 62, 17)
+    pl = dict(plane={"origin": [XE - 0.5, 47.5, 132], "x_dir": [0, 1, 0], "y_dir": [0, 0, 1]}, name="RangeHolder")
+    # x_dir +Y, y_dir +Z -> normal +X: out of the right end, sunk 0.5, 2.5 proud (X 190.5..193.5)
+    label_holder(s, N, pl, 70, 24, 62, 17, depth=2.5, pocket=(64.6, 18.5))
     out = [N]
-    for i, dy in enumerate((-31.5, 31.5), 1):
+    for i, dy in enumerate((-33, 33), 1):    # on the frame's end bars
         n = f"frame.range-holder-screw-{i}.brass"
-        screw(s, n, [XE + 2.0, 47.5 - dy, 132], [1, 0, 0], d=3.2, h=1.0)
+        screw(s, n, [XE + 2.5, 47.5 - dy, 132], [1, 0, 0], d=3.0, h=0.9)
         out.append(n)
     return out
 
@@ -224,7 +231,7 @@ def carriage(s):
     # label holder on the front face (Y -16)
     H = "carriage.holder.brass"
     label_holder(s, H, dict(plane={"origin": [0, -15.5, 180], "x_dir": [1, 0, 0], "y_dir": [0, 0, 1]}, name="CarriageHolder"),
-                 65, 18.5, 58, 12.5, depth=1.6)
+                 65, 18.5, 58, 12.5, depth=1.6, pocket=(61.5, 15.5))
     # plane normal = (1,0,0)x(0,0,1) = (0,-1,0): towards the reader
     names.append(H)
     # knurled thumb screw on top: neck, head dia 15 x 7, 24 flutes, chamfered
