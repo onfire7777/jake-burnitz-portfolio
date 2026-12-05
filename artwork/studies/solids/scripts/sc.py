@@ -4,12 +4,30 @@
     with SolidCraft() as s:
         s.ex("solid.box", length=10, width=10, height=10, body_name="a")
 
-Starts solidcraft-cli headless (path from artcraft/helpers.json), allowed to read and
-write only inside this work folder. Every call raises on a tool error.
-"""
-import json, os, subprocess, threading, queue, time, math
+Starts solidcraft-cli headless: the command comes from the environment variable SOLIDCRAFT_CLI,
+else `solidcraft-cli` on PATH. SolidCraft may read and write only inside ROOT. Every call raises
+on a tool error.
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+Two layouts, found from the files around this script:
+  repository  <repo>/artwork/studies/solids/scripts/  ROOT = <repo>, OUT_DIR = artwork/studies/solids,
+              lettering from artwork/type/wiegel/
+  work folder <work>/scripts/                          ROOT = <work>, OUT_DIR = solids/, lettering from dafont/
+"""
+import json, os, shutil, subprocess, threading, queue, time, math
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+_REPO = os.path.abspath(os.path.join(HERE, "..", "..", "..", ".."))
+IN_REPO = os.path.exists(os.path.join(_REPO, "artwork", "studies", "pack-solids.mjs"))
+ROOT = _REPO if IN_REPO else os.path.dirname(HERE)
+OUT_DIR = os.path.dirname(HERE) if IN_REPO else os.path.join(ROOT, "solids")
+TYPE_DIR = os.path.join(ROOT, "artwork", "type", "wiegel") if IN_REPO else os.path.join(ROOT, "dafont", "preussischeiv44ausgabe3", "files")
+
+
+def solidcraft_cli():
+    cmd = os.environ.get("SOLIDCRAFT_CLI") or shutil.which("solidcraft-cli")
+    if not cmd:
+        raise SystemExit("set SOLIDCRAFT_CLI to the solidcraft-cli executable (or put solidcraft-cli on PATH)")
+    return cmd
 FINISH = {  # contract colours (brief section 2)
     "mint": "#b2cbb5", "teal": "#1f5a53", "ivory": "#f7efd9", "bone": "#e5ddc9", "brass": "#b7995a",
     "copper": "#c0784e", "steel": "#b2b4aa", "chrome": "#d9dcd6", "darkSteel": "#606963",
@@ -27,8 +45,7 @@ class ToolError(RuntimeError):
 
 class SolidCraft:
     def __init__(self, allow=(ROOT,), log=None, timeout=180):
-        cmd = json.load(open(os.path.join(ROOT, "artcraft", "helpers.json")))["solidcraft"][0]
-        argv = [cmd, "mcp", "--headless"]
+        argv = [solidcraft_cli(), "mcp", "--headless"]
         for a in allow:
             argv += ["--allow-path", a]
         self.p = subprocess.Popen(argv, stdin=subprocess.PIPE, stdout=subprocess.PIPE,

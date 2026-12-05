@@ -5,10 +5,10 @@ Run: python3 -I scripts/build_memory.py
 """
 import json, os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sc import SolidCraft, ROOT
+from sc import SolidCraft, ROOT, OUT_DIR, TYPE_DIR
 import glbwrite
 
-OUT = os.path.join(ROOT, "solids")
+OUT = OUT_DIR
 os.makedirs(OUT, exist_ok=True)
 
 # ---- dimensions (brief section 3) ---------------------------------------
