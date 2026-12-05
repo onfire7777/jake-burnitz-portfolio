@@ -5,7 +5,7 @@
   font-display: swap;
 }
 @font-face {
-  font-family: Serif;
+  font-family: "Instrument Serif";
   src: url("assets/instrument-serif.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
@@ -25,12 +25,16 @@
   --dark: #203b34;
   --wash: #e9eee4;
   --sans: Studio, Arial, sans-serif;
-  --serif: Serif, Georgia, serif;
+  --serif: "Instrument Serif", Georgia, serif;
   --mono: Mono, monospace;
   --gutter: clamp(20px, 5.8vw, 100px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --enter: 0.75s;
-  --quick: 0.35s;
+  --enter: 1.1s;
+  --quick: 0.3s;
+  --step: 80ms;
+  --copper: #7c654f;
+  --paper-dim: color-mix(in srgb, var(--paper) 78%, var(--dark));
+  --dark-rule: color-mix(in srgb, var(--paper) 22%, var(--dark));
 }
 * {
   box-sizing: border-box;
@@ -68,7 +72,7 @@ a:hover,
 a:focus-visible,
 button:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #327657;
+  outline: 3px solid var(--accent);
   outline-offset: 4px;
 }
 .skip {
@@ -98,13 +102,13 @@ summary:focus-visible {
   gap: 16px;
 }
 .monogram {
-  font: 650 24px/0.94 var(--sans);
+  font: 600 24px/0.94 var(--sans);
   letter-spacing: -0.13em;
 }
 .monogram:after {
   content: "";
   display: inline-block;
-  background: #3a7c60;
+  background: var(--accent);
   width: 5px;
   height: 5px;
   border-radius: 2px;
@@ -123,7 +127,7 @@ summary:focus-visible {
   align-items: center;
 }
 @font-face {
-  font-family: Serif;
+  font-family: "Instrument Serif";
   src: url("assets/instrument-serif-italic.woff2") format("woff2");
   font-style: italic;
   font-weight: 400;
@@ -152,7 +156,7 @@ summary:focus-visible {
   content: "";
   height: 2px;
   width: 24px;
-  background: #7c654f;
+  background: var(--copper);
 }
 .nameplate {
   display: grid;
@@ -168,7 +172,7 @@ summary:focus-visible {
   align-items: center;
   margin: 0;
   font: 500 clamp(5.8rem, 14.65vw, 15.7rem) / 0.91 var(--sans);
-  letter-spacing: -0.087em;
+  letter-spacing: -0.065em;
   pointer-events: none;
 }
 .nameplate h1 > span:first-child {
@@ -177,8 +181,9 @@ summary:focus-visible {
 .nameplate h1 > span:last-child {
   grid-column: 3;
   justify-self: end;
-  font: italic 400 1.025em/0.93 var(--serif);
-  letter-spacing: -0.052em;
+  font: italic 400 0.97em/0.93 var(--serif);
+  letter-spacing: -0.03em;
+  padding-right: 0.05em;
 }
 .art {
   position: relative;
@@ -236,9 +241,10 @@ summary:focus-visible {
   padding-top: clamp(12px, 1.9vw, 30px);
 }
 .intro {
-  font: 400 clamp(1.52rem, 2.2vw, 2.55rem) / 1.17 var(--serif);
-  letter-spacing: -0.018em;
-  max-width: 40ch;
+  font: 400 clamp(1.7rem, 2.65vw, 3.1rem) / 1.12 var(--serif);
+  letter-spacing: -0.01em;
+  max-width: 36ch;
+  text-wrap: balance;
   margin: 0;
 }
 .ctas {
@@ -250,15 +256,15 @@ summary:focus-visible {
   justify-content: center;
   gap: 14px;
   font-size: 14px;
-  font-weight: 590;
+  font-weight: 600;
   min-height: 43px;
   background: var(--dark);
   border-radius: 3px;
-  color: #f8fcf5;
+  color: var(--paper);
   padding: 9px 16px;
 }
 .primary-link:hover {
-  background: #304d42;
+  background: var(--accent);
 }
 .section {
   padding: 0 0 clamp(30px, 3vw, 54px);
@@ -269,7 +275,7 @@ summary:focus-visible {
   gap: 14px;
 }
 .project-band h2 {
-  font: 560 clamp(1.15rem, 1.65vw, 1.7rem) / 1.18 var(--sans);
+  font: 500 clamp(1.15rem, 1.65vw, 1.7rem) / 1.18 var(--sans);
   margin: 0;
   letter-spacing: -0.035em;
 }
@@ -289,7 +295,7 @@ summary:focus-visible {
   position: relative;
   align-items: center;
   gap: clamp(22px, 4vw, 72px);
-  padding: clamp(20px, 2.9vw, 46px) 0;
+  padding: clamp(26px, 4.4vw, 76px) 0;
   min-height: 220px;
 }
 .feature::before {
@@ -337,16 +343,15 @@ summary:focus-visible {
 }
 .kicker {
   margin: 0 0 9px;
-  color: #625d4e;
 }
-.kicker span {
-  color: #8f9e8f;
+.kicker span[aria-hidden] {
+  opacity: 0.55;
   margin-inline: 2px;
 }
 .feature h3 {
   margin: 0;
   font: 400 clamp(3.25rem, 6.7vw, 8rem) / 0.91 var(--serif);
-  letter-spacing: -0.053em;
+  letter-spacing: -0.03em;
 }
 .feature-memory h3 {
   font-size: clamp(3.1rem, 6vw, 7rem);
@@ -354,7 +359,7 @@ summary:focus-visible {
 .feature-skills h3 {
   font-size: clamp(2.95rem, 5.35vw, 6.3rem);
 }
-.feature-skills h3 span {
+.feature-skills h3 > span:not(.word) {
   display: block;
 }
 .project-copy {
@@ -362,7 +367,7 @@ summary:focus-visible {
   margin: 16px 0 13px;
   font-size: clamp(14px, 1.18vw, 18px);
   line-height: 1.48;
-  color: #405149;
+  color: var(--muted);
 }
 .picture-links {
   display: flex;
@@ -373,12 +378,12 @@ summary:focus-visible {
 .picture-links a {
   font-size: 14px;
   font-weight: 600;
-  border-bottom: 1px solid #a8b5a8;
+  border-bottom: 1px solid var(--line);
   padding: 2px 0;
 }
 .picture-links a span {
   color: var(--accent);
-  font-weight: 450;
+  font-weight: 400;
 }
 .study {
   margin: 0;
@@ -426,13 +431,13 @@ summary:focus-visible {
   padding: 6px 0 6px 8px;
   background: var(--paper);
   border: 0;
-  font: 550 12px/1.4 var(--sans);
+  font: 500 12px/1.4 var(--sans);
   color: var(--dark);
 }
 .study [data-study-control]::before {
   content: "+";
   font: 400 14px/1 var(--mono);
-  color: #785c45;
+  color: var(--copper);
 }
 .study [data-study-control][aria-pressed="true"]::before,
 .saved-source[open] summary::before {
@@ -496,10 +501,10 @@ summary:focus-visible {
   .nameplate h1 {
     display: block;
     grid-area: auto;
-    font-size: clamp(4.15rem, 16.1vw, 6.8rem);
+    font-size: clamp(3.9rem, 18.6vw, 7.6rem);
     line-height: 0.97;
     white-space: nowrap;
-    letter-spacing: -0.064em;
+    letter-spacing: -0.055em;
   }
   .nameplate h1 > span:last-child {
     margin-left: 0.035em;
@@ -600,7 +605,7 @@ summary:focus-visible {
   .feature-skills h3 {
     font-size: clamp(2.45rem, 8.8vw, 3.4rem);
   }
-  .feature-skills h3 span {
+  .feature-skills h3 > span:not(.word) {
     display: inline;
   }
   .project-copy {
@@ -629,7 +634,7 @@ summary:focus-visible {
     padding-inline: 16px;
   }
   .nameplate h1 {
-    font-size: 3.63rem;
+    font-size: 18.6vw;
   }
   .hero {
     padding-top: 17px;
@@ -670,24 +675,24 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border: 1px solid #b9c6b8;
+  border: 1px solid var(--line);
   border-radius: 28px;
-  background: #f8faf3;
-  color: #304238;
+  background: var(--paper);
+  color: var(--ink);
   padding: 7px 12px;
   font-size: 11px;
-  box-shadow: 0 3px 9px #2e3f2412;
+  box-shadow: 0 3px 9px color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .sound-toggle .vinyl {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: repeating-radial-gradient(circle, #73917a 0 1px, #335344 1px 2px);
+  background: repeating-radial-gradient(circle, var(--line) 0 1px, var(--accent) 1px 2px);
   display: inline-block;
 }
 .sound-panel {
   grid-row: 1;
-  background: #1e332a;
+  background: var(--dark);
   color: #fff;
   border-radius: 10px;
   padding: 8px;
@@ -821,18 +826,18 @@ summary:focus-visible {
   margin: 10px 0 0 auto;
   padding: 12px 0 12px 15px;
   text-align: left;
-  border-left: 2px solid #b49877;
+  border-left: 2px solid var(--copper);
   scroll-margin-block: 35px;
 }
 .proof-result p {
   margin: 0 0 6px;
-  color: #405149;
+  color: var(--muted);
   font-size: 14px;
 }
 .proof-result a {
   font-size: 13px;
   font-weight: 600;
-  border-bottom: 1px solid #a8b5a8;
+  border-bottom: 1px solid var(--line);
 }
 .static-open-pose {
   display: none;
@@ -874,7 +879,7 @@ summary:focus-visible {
   .feature h3,
   .feature-memory h3,
   .feature-skills h3 {
-    font-size: clamp(2.95rem, 5.6vw, 6.6rem);
+    font-size: clamp(3.4rem, 7vw, 8.4rem);
   }
 }
 
@@ -922,8 +927,10 @@ summary:focus-visible {
   transform: translate(2px, 2px);
 }
 
-/* Masthead entrance. Each rule animates from a hidden state to the authored
-   layout, so the page is complete without it and reduced motion skips it. */
+/* Opening sequence. One staged entrance, about 1.6s end to end: the rule,
+   the name, the specimen, the statement line by line, then the button. Each
+   rule animates from a hidden state to the authored layout, so the page is
+   complete without it and reduced motion skips it. */
 .nameplate h1 > span {
   clip-path: inset(-0.3em -0.4em 0);
 }
@@ -932,26 +939,33 @@ summary:focus-visible {
   animation: rise var(--enter) var(--ease) backwards;
 }
 .nameplate h1 > span:last-child .rise {
-  animation-delay: 60ms;
+  animation-delay: 90ms;
 }
 .role::before {
   transform-origin: left;
   animation: draw var(--enter) var(--ease) backwards;
 }
-.art-link,
-.intro,
-.ctas {
-  animation: settle var(--enter) var(--ease) 180ms backwards;
+.art-link {
+  animation: settle-art var(--enter) var(--ease) 220ms backwards;
 }
 .intro {
-  animation-delay: 220ms;
+  animation: appear 0.6s ease-out 400ms backwards;
+}
+.intro .word > span {
+  animation: rise-word var(--enter) var(--ease)
+    calc(var(--t, 0ms) + var(--i, 0) * var(--step)) backwards;
 }
 .ctas {
-  animation-delay: 250ms;
+  animation: settle var(--enter) var(--ease) 560ms backwards;
 }
 @keyframes rise {
   from {
     transform: translateY(104%);
+  }
+}
+@keyframes rise-word {
+  from {
+    transform: translateY(140%);
   }
 }
 @keyframes draw {
@@ -959,11 +973,84 @@ summary:focus-visible {
     transform: scaleX(0);
   }
 }
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes settle {
   from {
     opacity: 0;
     transform: translateY(14px);
   }
+}
+@keyframes settle-art {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+}
+
+/* Reveal on enter. developer.js marks what starts below the fold as .pending
+   and swaps it to .in once, when it scrolls into view. Statement type is
+   wrapped word by word so each line rises out of its own mask; words on one
+   line share a delay. Only transform and opacity change, on text and rules.
+   The studies, their sections, and the connector lines stay still. */
+.word {
+  display: inline-block;
+  clip-path: inset(-0.25em -0.12em -0.2em);
+}
+.word > span {
+  display: inline-block;
+}
+.pending .word > span,
+.closing-name.pending .rise {
+  transform: translateY(140%);
+}
+.in .word > span,
+.closing-name.in .rise {
+  transition: transform var(--enter) var(--ease)
+    calc(var(--i, 0) * var(--step));
+}
+.closing-name > span:last-child .rise {
+  --i: 1;
+}
+.closing-name .rise {
+  animation: none;
+}
+.project-text.pending > :not(h3),
+.about-notes.pending p,
+.project-band.pending .count {
+  opacity: 0;
+}
+.project-text.in > :not(h3),
+.about-notes.in p,
+.project-band.in .count {
+  transition: opacity 0.9s ease-out 0.25s;
+}
+.project-text.in > .project-copy,
+.about-notes.in p + p {
+  transition-delay: 0.35s;
+}
+.project-text.in > .picture-links {
+  transition-delay: 0.45s;
+}
+.project-band::after {
+  transform-origin: left;
+}
+.project-band.pending::after {
+  transform: scaleX(0);
+}
+.project-band.in::after {
+  transition: transform 1.4s var(--ease);
+}
+
+/* Labels: uppercase mono with open tracking. */
+.role,
+.kicker,
+.project-band .count {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 @media (max-width: 640px) {
   .nameplate h1 > span {
@@ -981,49 +1068,22 @@ summary:focus-visible {
   }
 }
 
-/* Scroll reveals run on the compositor from native scroll position. Only text
-   and the heading rule move. The studies, their sections, and the connector
-   lines between projects stay still. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .project-band {
-      view-timeline: --band block;
-    }
-    .kicker,
-    .feature h3,
-    .project-copy,
-    .picture-links,
-    .about-lead,
-    .about-notes p {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 12%;
-    }
-    .project-band::after {
-      transform-origin: left;
-      animation: draw linear both;
-      animation-timeline: --band;
-      animation-range: entry 0% cover 30%;
-    }
-  }
-}
-
 /* Closing band: the name and links already on the page, set on the dark ink. */
 .closing {
-  margin-top: clamp(30px, 5vw, 80px);
+  margin-top: clamp(20px, 3vw, 48px);
   padding: clamp(34px, 5vw, 76px) 0 96px;
   background: var(--dark);
   color: var(--paper);
 }
 .closing .role {
   font-weight: 400;
-  color: #b9c9bd;
+  color: var(--paper-dim);
 }
 .closing-line {
-  max-width: 30ch;
+  max-width: 24ch;
   margin: clamp(10px, 1.4vw, 20px) 0 0;
-  font: 400 clamp(1.52rem, 2.2vw, 2.55rem) / 1.17 var(--serif);
-  letter-spacing: -0.018em;
+  font: 400 clamp(1.9rem, 3.4vw, 3.9rem) / 1.08 var(--serif);
+  letter-spacing: -0.01em;
 }
 .closing-line a {
   white-space: nowrap;
@@ -1031,7 +1091,7 @@ summary:focus-visible {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.16em;
-  text-decoration-color: #7fa08c;
+  text-decoration-color: var(--dark-rule);
 }
 .closing-line a span {
   font-size: 0.8em;
@@ -1041,7 +1101,7 @@ summary:focus-visible {
   text-decoration-color: currentColor;
 }
 .closing .role::before {
-  background: #b49877;
+  background: var(--paper-dim);
   animation: none;
 }
 .closing-name {
@@ -1052,17 +1112,15 @@ summary:focus-visible {
   gap: 0 0.22em;
   margin: clamp(30px, 5vw, 84px) 0 clamp(26px, 4.4vw, 70px);
   font: 500 clamp(4.15rem, 14.65vw, 15.7rem) / 0.91 var(--sans);
-  letter-spacing: -0.087em;
+  letter-spacing: -0.065em;
 }
 .closing-name > span {
   clip-path: inset(-0.3em -0.4em 0);
 }
 .closing-name > span:last-child {
-  font: italic 400 1.025em/0.93 var(--serif);
-  letter-spacing: -0.052em;
-}
-.closing-name .rise {
-  animation: none;
+  font: italic 400 0.97em/0.93 var(--serif);
+  letter-spacing: -0.03em;
+  padding-right: 0.05em;
 }
 .closing-foot {
   display: flex;
@@ -1071,9 +1129,9 @@ summary:focus-visible {
   justify-content: space-between;
   gap: 14px 28px;
   padding-top: 22px;
-  border-top: 1px solid #4a6258;
+  border-top: 1px solid var(--dark-rule);
   font-size: 13px;
-  color: #d5dfd4;
+  color: var(--paper-dim);
 }
 .closing-foot .profile-controls {
   display: flex;
@@ -1085,21 +1143,8 @@ summary:focus-visible {
 .closing a:focus-visible,
 .closing button:focus-visible,
 .closing summary:focus-visible {
-  outline-color: #cfe3d2;
+  outline-color: var(--paper);
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .closing-name {
-      view-timeline: --name block;
-    }
-    .closing-name .rise {
-      animation: rise linear both;
-      animation-timeline: --name;
-      animation-range: entry 10% entry 130%;
-    }
-  }
-}
-
 /* About: one serif statement beside two short notes. */
 .about-body {
   display: grid;
@@ -1111,21 +1156,21 @@ summary:focus-visible {
 .about-lead {
   max-width: 24ch;
   margin: 0;
-  font: 400 clamp(1.9rem, 3.5vw, 4rem) / 1.06 var(--serif);
-  letter-spacing: -0.03em;
+  font: 400 clamp(2.1rem, 4vw, 4.6rem) / 1.04 var(--serif);
+  letter-spacing: -0.02em;
 }
 .about-notes {
   max-width: 44ch;
   padding-top: 0.5em;
   font-size: clamp(14px, 1.18vw, 18px);
   line-height: 1.48;
-  color: #405149;
+  color: var(--muted);
 }
 .about-notes p {
   margin: 0 0 1em;
 }
 .about-notes a {
-  border-bottom: 1px solid #a8b5a8;
+  border-bottom: 1px solid var(--line);
 }
 .about-notes a:hover {
   text-decoration: none;
@@ -1160,7 +1205,7 @@ summary:focus-visible {
   gap: 0 0.2em;
   margin: 0.12em 0 0.3em;
   font: 500 clamp(3.6rem, 12vw, 13rem) / 0.93 var(--sans);
-  letter-spacing: -0.08em;
+  letter-spacing: -0.06em;
 }
 .not-found h1 > span {
   clip-path: inset(-0.3em -0.4em -0.24em);
@@ -1174,8 +1219,9 @@ summary:focus-visible {
   }
 }
 .not-found h1 > span:last-child {
-  font: italic 400 1.025em/0.93 var(--serif);
-  letter-spacing: -0.052em;
+  font: italic 400 0.97em/0.93 var(--serif);
+  letter-spacing: -0.03em;
+  padding-right: 0.05em;
 }
 .not-found h1 > span:last-child .rise {
   animation-delay: 60ms;

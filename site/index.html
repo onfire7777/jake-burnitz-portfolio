@@ -33,6 +33,9 @@
       href="assets/installation/jb-tape.svg"
       type="image/svg+xml"
     />
+    <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/instrument-serif.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="developer.css" fetchpriority="high" />
     <link rel="stylesheet" href="component-controls.css" />
     <script defer src="developer.js"></script>
@@ -86,7 +89,7 @@
             </figure>
           </div>
           <div class="byline">
-            <p class="intro">
+            <p class="intro" data-split>
               I build voice assistants, memory systems, and tools that help AI agents
               find the right skill for a job.
             </p>
@@ -97,18 +100,18 @@
         </section>
         <span id="work" class="legacy-target" aria-hidden="true"></span>
         <section class="section" id="selected" aria-labelledby="selected-title">
-          <div class="project-band">
+          <div class="project-band" data-reveal>
             <h2 id="selected-title">Current projects</h2>
             <span class="count" aria-hidden="true">01–03</span>
           </div>
           <div class="features">
             <article class="feature feature-voice" aria-labelledby="project-voice">
-              <div class="project-text">
+              <div class="project-text" data-reveal>
                 <p class="kicker">
                   <span class="index">01</span> Voice
                   <span aria-hidden="true">/</span> C++
                 </p>
-                <h3 id="project-voice">BurnOS</h3>
+                <h3 id="project-voice" data-split>BurnOS</h3>
                 <p class="project-copy">
                   Speak a task on Windows. BurnOS can research it and turn the
                   findings into a brief or meeting agenda.
@@ -149,12 +152,12 @@
               </figure>
             </article>
             <article class="feature feature-memory" aria-labelledby="project-memory">
-              <div class="project-text">
+              <div class="project-text" data-reveal>
                 <p class="kicker">
                   <span class="index">02</span> Memory
                   <span aria-hidden="true">/</span> Python
                 </p>
-                <h3 id="project-memory">Mnemosyne</h3>
+                <h3 id="project-memory" data-split>Mnemosyne</h3>
                 <p class="project-copy">
                   Mnemosyne gives my coding assistant a memory across sessions.
                   When I revisit an old bug, I can ask what I changed and
@@ -214,12 +217,12 @@
               </figure>
             </article>
             <article class="feature feature-skills" aria-labelledby="project-skills">
-              <div class="project-text">
+              <div class="project-text" data-reveal>
                 <p class="kicker">
                   <span class="index">03</span> Developer tools
                   <span aria-hidden="true">/</span> Python
                 </p>
-                <h3 id="project-skills">Universal AI <span>Skills Library</span></h3>
+                <h3 id="project-skills" data-split>Universal AI <span>Skills Library</span></h3>
                 <p class="project-copy">
                   Matches a task to reusable instructions and loads them into Codex,
                   Claude Code, or Cursor.
@@ -260,15 +263,15 @@
           </div>
         </section>
         <section class="section about" id="about" aria-labelledby="about-title">
-          <div class="project-band">
+          <div class="project-band" data-reveal>
             <h2 id="about-title">About</h2>
           </div>
           <div class="about-body">
-            <p class="about-lead">
+            <p class="about-lead" data-reveal data-split>
               I’m Jake Burnitz, an independent software developer working on
               voice, memory, and developer tools for AI agents.
             </p>
-            <div class="about-notes">
+            <div class="about-notes" data-reveal>
               <p>
                 The three projects above are open source. BurnOS is a native
                 C++ and Qt voice assistant for Windows. Mnemosyne is a Python
@@ -290,13 +293,13 @@
     <footer class="closing" id="links">
       <div class="wrap">
         <h2 class="role" id="contact">Contact</h2>
-        <p class="closing-line">
+        <p class="closing-line" data-reveal data-split>
           Everything here is open source. Find me on
           <a href="https://github.com/onfire7777"
             >GitHub <span aria-hidden="true">↗</span></a
           >
         </p>
-        <p class="closing-name">
+        <p class="closing-name" data-reveal>
           <span><span class="rise">Jake</span></span>
           <span><span class="rise">Burnitz</span></span>
         </p>

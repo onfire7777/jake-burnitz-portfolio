@@ -301,3 +301,96 @@ function enableVideoPlayback() {
   });
 }
 enableVideoPlayback();
+
+// Reveal on enter. Type marked data-split is wrapped word by word so each line
+// can rise out of its own mask, and unwrapped again once it has settled.
+// Anything already on screen at load is left as authored, and so is everything
+// when motion is reduced or this script does not run.
+function enableReveals() {
+  if (prefersStill.matches || !("IntersectionObserver" in window)) return;
+  const wrapWords = (root) => {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) =>
+        node.parentElement.closest("a") || !node.data.trim()
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_ACCEPT,
+    });
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    const wrap = (content) => {
+      const word = document.createElement("span");
+      const inner = document.createElement("span");
+      word.className = "word";
+      inner.append(content);
+      word.append(inner);
+      return word;
+    };
+    for (const text of texts)
+      text.replaceWith(
+        ...text.data
+          .split(/(\s+)/)
+          .filter(Boolean)
+          .map((part) => (part.trim() ? wrap(part) : " ")),
+      );
+    for (const link of root.querySelectorAll("a")) {
+      const word = wrap("");
+      link.replaceWith(word);
+      word.firstChild.replaceChildren(link);
+    }
+  };
+  const numberLines = (root) => {
+    let line = -1;
+    let top = null;
+    for (const word of root.querySelectorAll(".word")) {
+      const y = Math.round(word.getBoundingClientRect().top);
+      if (top === null || Math.abs(y - top) > 4) {
+        top = y;
+        line += 1;
+      }
+      word.style.setProperty("--i", line);
+    }
+    return line;
+  };
+  const unwrapWords = (root) => {
+    for (const word of root.querySelectorAll(".word"))
+      word.replaceWith(...word.firstChild.childNodes);
+    root.normalize();
+  };
+  const splits = (item) =>
+    item.matches("[data-split]")
+      ? [item]
+      : [...item.querySelectorAll("[data-split]")];
+
+  // The opening statement joins the masthead sequence while CSS still holds it
+  // hidden; if this script arrives later than that, it stays a plain fade.
+  const intro = document.querySelector(".intro[data-split]");
+  const hold = intro?.getAnimations?.()[0];
+  if (hold && hold.currentTime !== null && hold.currentTime < 380) {
+    wrapWords(intro);
+    const lines = numberLines(intro);
+    intro.style.setProperty("--t", `${400 - hold.currentTime}ms`);
+    setTimeout(() => unwrapWords(intro), 1700 + lines * 80);
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const item = entry.target;
+        observer.unobserve(item);
+        const parts = splits(item);
+        const lines = Math.max(0, ...parts.map(numberLines));
+        item.classList.replace("pending", "in");
+        setTimeout(() => parts.forEach(unwrapWords), 1300 + lines * 80);
+      }
+    },
+    { rootMargin: "0px 0px -8% 0px" },
+  );
+  for (const item of document.querySelectorAll("[data-reveal]")) {
+    if (item.getBoundingClientRect().top < innerHeight) continue;
+    splits(item).forEach(wrapWords);
+    item.classList.add("pending");
+    observer.observe(item);
+  }
+}
+enableReveals();
