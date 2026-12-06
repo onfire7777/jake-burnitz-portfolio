@@ -30,24 +30,32 @@ export function unpack(pack) {
       position = new Float32Array(3 * points),
       normal = new Float32Array(3 * points),
       uv = new Float32Array(2 * points);
+    // Plain arithmetic, no lists made per point: an object has tens of
+    // thousands of points, and this runs on the page the reader is scrolling.
     for (let i = 0; i < points; i++) {
-      const [x, y, z] = [0, 1, 2].map(
-          (k) => low[k] + (place[3 * i + k] / 65535) * span[k],
-        ),
-        n = [0, 1, 2].map((k) => facing[3 * i + k] / 127),
-        size = Math.hypot(...n) || 1,
-        [ax, ay, az] = n.map(Math.abs);
-      position.set([x, y, z], 3 * i);
-      normal.set(
-        n.map((v) => v / size),
-        3 * i,
-      );
+      const a = 3 * i,
+        x = low[0] + (place[a] / 65535) * span[0],
+        y = low[1] + (place[a + 1] / 65535) * span[1],
+        z = low[2] + (place[a + 2] / 65535) * span[2],
+        nx = facing[a] / 127,
+        ny = facing[a + 1] / 127,
+        nz = facing[a + 2] / 127,
+        size = Math.hypot(nx, ny, nz) || 1,
+        ax = Math.abs(nx),
+        ay = Math.abs(ny),
+        az = Math.abs(nz);
+      position[a] = x;
+      position[a + 1] = y;
+      position[a + 2] = z;
+      normal[a] = nx / size;
+      normal[a + 1] = ny / size;
+      normal[a + 2] = nz / size;
       // A finish is laid on at one scale everywhere: each face takes it flat,
       // from the side it most nearly faces.
-      uv.set(
-        (ax >= ay && ax >= az ? [z, y] : ay >= az ? [x, z] : [x, y]).map((v) => v * spread),
-        2 * i,
-      );
+      const side = ax >= ay && ax >= az,
+        top = !side && ay >= az;
+      uv[2 * i] = (side ? z : x) * spread;
+      uv[2 * i + 1] = (side ? y : top ? z : y) * spread;
     }
     const geometry = new BufferGeometry();
     geometry.setAttribute("position", new BufferAttribute(position, 3));
