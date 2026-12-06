@@ -343,7 +343,8 @@ code {
 }
 #name {
   grid-column: 1 / -1;
-  margin: clamp(22px, 3.4vw, 60px) 0 0 -0.008em;
+  /* Nothing stands above the name: it keeps the page margin, as at the sides. */
+  margin: var(--pad) 0 0 -0.008em;
   /* The ink of the line is 7.54em wide at this weight; the division makes it
      span the measure at every screen size. */
   font-size: calc((100vw - 2 * var(--pad)) / 7.54);
@@ -739,13 +740,13 @@ code.said {
       animation-delay: 1.15s;
     }
     #voice-answer .spoken {
-      --chars: 198;
+      --chars: 203;
     }
     #memory-test .spoken {
-      --chars: 188;
+      --chars: 192;
     }
     #skills-answer .spoken {
-      --chars: 193;
+      --chars: 190;
     }
   }
   /* Two times and one curve for everything that answers the reader. A
@@ -1179,7 +1180,7 @@ body > .masthead {
     font-stretch: 75%;
     line-height: 0.86;
     white-space: normal;
-    margin-top: 34px;
+    margin-top: var(--pad);
     margin-left: 0;
   }
   #name > span {
