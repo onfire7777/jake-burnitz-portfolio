@@ -139,12 +139,13 @@ function turnLikeness() {
   const figure = document.querySelector(".likeness");
   const canvas = figure?.querySelector("canvas");
   const sheet = figure?.closest(".sheet");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
   if (
     !canvas ||
     !sheet ||
     !("createImageBitmap" in window) ||
     !("ResizeObserver" in window) ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    calm.matches ||
     navigator.connection?.saveData
   )
     return;
@@ -171,9 +172,10 @@ function turnLikeness() {
   }
   function draw() {
     waiting = false;
-    const frame = Math.round(
-      Math.min(1, Math.max(0, scrollY / end)) * (COUNT - 1),
-    );
+    // A reader who asks for less motion part-way through gets the still back.
+    const frame = calm.matches
+      ? 0
+      : Math.round(Math.min(1, Math.max(0, scrollY / end)) * (COUNT - 1));
     if (frame === shown) return;
     shown = frame;
     figure.classList.toggle("is-turning", frame > 0);
@@ -221,6 +223,7 @@ function turnLikeness() {
     new ResizeObserver(measure).observe(sheet);
     addEventListener("resize", measure);
     addEventListener("scroll", turn, { passive: true });
+    calm.addEventListener("change", turn);
   }
   if (document.readyState === "complete") load();
   else addEventListener("load", load, { once: true });
