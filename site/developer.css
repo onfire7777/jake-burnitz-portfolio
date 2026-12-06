@@ -97,6 +97,10 @@
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   --quick: 0.25s;
   --slow: 0.5s;
+  /* What the scroll moves follows a gentler curve (a sine): it keeps pace
+     with the hand at first and slows into place, so nothing stops dead and
+     little of the move is spent at the foot of the window. */
+  --settle: cubic-bezier(0.61, 1, 0.88, 1);
   color-scheme: dark;
 }
 
@@ -760,7 +764,7 @@ code.said {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
+  @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
     /* A title comes up out of a slit as its sheet arrives. */
     .sheet h2 {
       overflow: clip;
@@ -768,11 +772,13 @@ code.said {
       margin-bottom: -0.16em;
     }
     .sheet h2 > span {
-      animation: rise 1ms linear both;
+      animation: rise 1ms var(--settle) both;
       animation-timeline: view();
       /* Lengths, not percentages: a sheet that sticks stays "in view" far
-         longer than it takes to arrive, which stretches a percentage. */
+         longer than it takes to arrive, which stretches a percentage. The
+         title is up after 280px of travel, or a third of a short window. */
       animation-range: cover 0px cover 280px;
+      animation-range: cover 0px cover min(280px, 32vh);
     }
     /* The rules of a list are drawn from the left as they come into view. */
     .facts > div,
@@ -794,14 +800,22 @@ code.said {
       height: 1px;
       background: var(--line);
       transform-origin: 0 50%;
-      animation: rule 1ms linear both;
+      animation: rule 1ms var(--settle) both;
       animation-timeline: view();
       animation-range: cover 24px cover 320px;
+      animation-range: cover 24px cover min(320px, 37vh);
     }
     .facts > div:last-child::after,
     .film-list li:last-child a::after {
       top: auto;
       bottom: -1px;
+    }
+    /* The last list sits at the foot of the page, where a rule has only the
+       footer's height left to travel (108px at the least). Its rules are
+       drawn over a shorter stretch, so they are whole when the page ends. */
+    .about .facts > div::before,
+    .about .facts > div:last-child::after {
+      animation-range: cover 0px cover 80px;
     }
     /* A sheet darkens as the next one slides over it. The shade belongs to
        the arriving sheet and hangs above its top edge, so it always covers
