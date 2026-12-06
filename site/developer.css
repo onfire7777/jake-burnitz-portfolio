@@ -318,7 +318,6 @@ code {
 .masthead nav a,
 .colophon a,
 .colophon button,
-.sound-toggle,
 .film-title {
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -327,52 +326,8 @@ code {
 }
 .masthead nav a:hover,
 .colophon a:hover,
-.colophon button:hover,
-.sound-toggle:hover {
+.colophon button:hover {
   text-decoration-color: var(--accent);
-}
-
-.sound {
-  position: relative;
-}
-.sound-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5em;
-}
-.vinyl {
-  width: 0.8em;
-  height: 0.8em;
-  border-radius: 50%;
-  border: 0.27em solid var(--ink);
-  background: var(--accent);
-}
-.sound.is-playing .vinyl {
-  border-style: dashed;
-}
-.sound-panel {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 12px);
-  z-index: 6;
-  width: 328px;
-  max-width: calc(100vw - 2 * var(--pad));
-  padding: 12px;
-  background: var(--deep);
-  border: 1px solid var(--line);
-}
-.sound-panel p {
-  margin-bottom: 10px;
-}
-.sound-panel iframe {
-  display: block;
-  width: 100%;
-  height: 80px;
-  border: 0;
-}
-.sound-panel a {
-  display: inline-block;
-  margin-top: 10px;
 }
 
 /* Opening */
@@ -752,11 +707,6 @@ code.said {
     font-weight: 400;
   }
 }
-@keyframes turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
     /* The picture behind the letters is the sentence in ink, the soft edge
@@ -797,14 +747,11 @@ code.said {
       --chars: 193;
     }
   }
-  .sound.is-playing .vinyl {
-    animation: turn 2.4s linear infinite;
-  }
   /* Two times and one curve for everything that answers the reader. A
      change in place takes --quick: the rule under a link, a colour, the
      arrow's lean. A change that travels takes --slow: an answer opening and
      the arrow turning with it, the strip crossing a contents row. What runs
-     at a steady rate is linear instead: the voice, the record, the shade. */
+     at a steady rate is linear instead: the voice, the shade. */
   a,
   button,
   .contents span,
@@ -1188,16 +1135,9 @@ body > .masthead {
     padding-top: 12px;
     border-top: 1px solid var(--line);
   }
-  /* Under about 350px the soundtrack button no longer fits beside the role
-     and takes a line of its own. It keeps to the right edge there, so its
-     panel, which hangs from that edge, opens inside the screen. */
-  .sound {
-    margin-left: auto;
-  }
   /* 44px for a thumb. The negative margin gives back what the padding
      adds, so the row stays the height it was. */
-  .masthead nav a,
-  .sound-toggle {
+  .masthead nav a {
     padding: 11px 0;
     margin: -5px 0;
   }

@@ -4,7 +4,7 @@ The source for [jakeburnitz.me](https://jakeburnitz.me/), Jake Burnitz’s softw
 
 ## Preview locally
 
-Open `site/index.html` directly from the checkout to preview the projects and their artwork offline. Spotify and YouTube require internet access.
+Open `site/index.html` directly from the checkout to preview the projects and their artwork offline. YouTube requires internet access.
 
 For an HTTP preview, run this command from the repository root:
 
@@ -12,11 +12,11 @@ For an HTTP preview, run this command from the repository root:
 python3 -m http.server 8000 --directory site
 ```
 
-Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and artwork. The typewriter, the card index and the shelf of manuals respond to native scroll and to the sentence beside each one, which is a native disclosure and works from the keyboard and without JavaScript. Reduced-motion and fallback modes show rendered poses of the same objects. The soundtrack in the masthead loads Spotify after the initial render. The browser and Spotify determine autoplay and preview availability.
+Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and artwork. The typewriter, the card index and the shelf of manuals respond to native scroll and to the sentence beside each one, which is a native disclosure and works from the keyboard and without JavaScript. Reduced-motion and fallback modes show rendered poses of the same objects.
 
 ## Edit and deploy
 
-Edit project copy and links in `site/index.html` and layout in `site/developer.css`, where each sheet sets its own colours near the top of the file. `site/developer.js` opens videos in a dialog, measures the sheets so they can stick and turns the portrait in the opening; the sticking, the shade on a covered sheet, the rising titles and the drawn rules are CSS, tied to native scroll and limited to transforms and opacity. Reduced motion turns all of it off and leaves a plain page. The soundtrack uses `site/developer-music.js`. Cloudflare routing and static assets are configured in `wrangler.toml`.
+Edit project copy and links in `site/index.html` and layout in `site/developer.css`, where each sheet sets its own colours near the top of the file. `site/developer.js` opens videos in a dialog, measures the sheets so they can stick and turns the portrait in the opening; the sticking, the shade on a covered sheet, the rising titles and the drawn rules are CSS, tied to native scroll and limited to transforms and opacity. Reduced motion turns all of it off and leaves a plain page. Cloudflare routing and static assets are configured in `wrangler.toml`.
 
 To publish changes from an authorized Cloudflare account:
 

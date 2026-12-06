@@ -55,8 +55,6 @@ if (production && control) {
       }
     } else if (el.matches('a[href="#memory-test"]')) {
       track('portfolio_source_select', { project: 'Mnemosyne', section });
-    } else if (el.matches('.sound-toggle')) {
-      track('portfolio_soundtrack_select', {});
     } else if (el.matches('a[href^="https://"]')) {
       const link = new URL(el.href);
       track('portfolio_link_click', { destination: link.hostname, link_path: link.pathname, section });
