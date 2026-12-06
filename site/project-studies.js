@@ -63,7 +63,7 @@ function prepare() {
   loading ??= (async () => {
     try {
       const { createStudio } = await import(
-        "./assets/developer/study-engine.js"
+        "./assets/developer/study-engine.js?v=53ee54bdb4"
       );
       if (still()) return;
       studio = await createStudio();
