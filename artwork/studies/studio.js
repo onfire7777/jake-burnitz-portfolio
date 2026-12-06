@@ -106,16 +106,28 @@ export async function createStudio() {
   scene.add(floor);
   const camera = new THREE.OrthographicCamera(-3.4, 3.4, 2.1, -2.1, 0.01, 40),
     inventory = new Map();
-  let active, width, height;
+  let active,
+    width = canvas.width,
+    height = canvas.height;
+  // An object is put together from its pack the first time it is asked for.
+  const build = (name) => {
+    if (!inventory.has(name)) {
+      const study = studies[name](prints[name], unpack(solids[name]));
+      study.root.add(pool(study.shadow, study.shade));
+      inventory.set(name, study);
+    }
+    return inventory.get(name);
+  };
   return {
     canvas,
-    draw(name, phase, turn, w, h) {
-      if (!inventory.has(name)) {
-        const study = studies[name](prints[name], unpack(solids[name]));
-        study.root.add(pool(study.shadow, study.shade));
-        inventory.set(name, study);
-      }
-      const study = inventory.get(name);
+    // Builds an object and has its shaders compiled while the page carries
+    // on, so that the first frame of it is an ordinary frame.
+    async prime(name) {
+      await renderer.compileAsync(build(name).root, camera, scene);
+    },
+    // Without a size, the frame is drawn at the size of the last one.
+    draw(name, phase, turn, w = width, h = height) {
+      const study = build(name);
       if (active !== study) {
         if (active) scene.remove(active.root);
         active = study;
