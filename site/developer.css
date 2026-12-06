@@ -373,7 +373,8 @@ code {
 }
 /* The likeness. His portrait stands in the room between the name and the
    sentence he says, on the same left edge as both, and takes whatever height
-   the window leaves there. It is a cut-out, so the paper is its background.
+   the window leaves there. It is a cut-out whose foot fades away, so the
+   paper is its background and it ends in the paper.
    The scroll turns him (see turnLikeness): the canvas takes over from the
    still on the first step of the turn. Both hang from the foot of the figure
    and are moved left by the width his shoulder stands in from the edge of

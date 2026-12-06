@@ -23,7 +23,7 @@ SITE = Path(__file__).resolve().parents[2] / "site"
 OUT = SITE / "assets" / "likeness"
 END, COUNT, PER, COLUMNS = 146, 48, 8, 4  # site/developer.js draws by these
 LEFT, RIGHT, TOP, BOTTOM = 222, 1086, 24, 720  # the bust in every frame
-SIZES = {"l": (640, 516), "s": (320, 258)}
+SIZES = {"l": (640, 516), "s": (480, 387)}  # wide windows; one column
 
 masks = np.load(SILHOUETTES)
 frames = [cv2.imread(f"{SRC}/f{i:03d}.png") for i in range(END + 1)]
@@ -47,6 +47,10 @@ def cut(i):
     inside = cv2.erode(steady[i], cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
     alpha = cv2.GaussianBlur(inside.astype(np.float32), (0, 0), 0.8)
     alpha = alpha[TOP:BOTTOM, LEFT:RIGHT]
+    # The recording cuts him off at the chest. The last fifth fades out, so
+    # he ends in the paper and not on a straight edge.
+    height = BOTTOM - TOP
+    alpha = alpha * np.clip((height - np.arange(height)) / (0.2 * height), 0, 1)[:, None]
     colour = cv2.cvtColor(frames[i], cv2.COLOR_BGR2RGB)[TOP:BOTTOM, LEFT:RIGHT]
     return colour.astype(np.float32) * alpha[..., None], alpha
 
