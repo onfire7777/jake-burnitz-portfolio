@@ -379,7 +379,7 @@ code {
 .opening {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   column-gap: var(--gut);
   align-items: start;
   min-height: 100vh;
@@ -416,8 +416,41 @@ code {
 #name span:first-child i:nth-child(4) {
   margin-left: -0.016em;
 }
+/* The likeness. His portrait stands in the room between the name and the
+   sentence he says, on the same left edge as both, and takes whatever height
+   the window leaves there. It is a cut-out, so the paper is its background.
+   The scroll turns him (see turnLikeness): the canvas takes over from the
+   still on the first step of the turn. Both hang from the foot of the figure
+   and are moved left by the width his shoulder stands in from the edge of
+   the picture, so the shoulder, not the picture, meets the margin. */
+.likeness {
+  grid-column: 1 / 9;
+  grid-row: 3;
+  align-self: stretch;
+  position: relative;
+  min-height: 12rem;
+  margin: min(var(--gap), 4vh) 0 0;
+  pointer-events: none;
+}
+.likeness img,
+.likeness canvas {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: auto;
+  height: min(100%, 27vw);
+  translate: -4% 0;
+}
+.likeness canvas,
+.likeness.is-turning img {
+  visibility: hidden;
+}
+.likeness.is-turning canvas {
+  visibility: visible;
+}
 .statement {
   grid-column: 1 / 9;
+  grid-row: 4;
   align-self: end;
   margin-top: var(--lead);
   font-size: var(--t-lede);
@@ -428,6 +461,7 @@ code {
 }
 .contents {
   grid-column: 9 / -1;
+  grid-row: 3 / 5;
   align-self: end;
   margin-top: var(--lead);
   font-size: var(--t-small);
@@ -1180,6 +1214,18 @@ body > .masthead {
   .statement,
   .contents {
     align-self: auto;
+  }
+  /* On one column the likeness is a block of its own between the name and
+     the sentence, two thirds of the measure wide. */
+  .likeness {
+    width: min(68%, 22rem);
+    aspect-ratio: 864 / 696;
+    min-height: 0;
+    margin-top: 34px;
+  }
+  .likeness img,
+  .likeness canvas {
+    height: 100%;
   }
   .contents {
     margin-top: auto;

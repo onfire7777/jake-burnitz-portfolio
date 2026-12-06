@@ -16,7 +16,7 @@ Open [localhost:8000](http://localhost:8000/). The site serves its own fonts and
 
 ## Edit and deploy
 
-Edit project copy and links in `site/index.html` and layout in `site/developer.css`, where each sheet sets its own colours near the top of the file. `site/developer.js` opens videos in a dialog and measures the sheets so they can stick; the sticking, the shade on a covered sheet, the rising titles and the drawn rules are CSS, tied to native scroll and limited to transforms and opacity. Reduced motion turns all of it off and leaves a plain page. The soundtrack uses `site/developer-music.js`. Cloudflare routing and static assets are configured in `wrangler.toml`.
+Edit project copy and links in `site/index.html` and layout in `site/developer.css`, where each sheet sets its own colours near the top of the file. `site/developer.js` opens videos in a dialog, measures the sheets so they can stick and turns the portrait in the opening; the sticking, the shade on a covered sheet, the rising titles and the drawn rules are CSS, tied to native scroll and limited to transforms and opacity. Reduced motion turns all of it off and leaves a plain page. The soundtrack uses `site/developer-music.js`. Cloudflare routing and static assets are configured in `wrangler.toml`.
 
 To publish changes from an authorized Cloudflare account:
 
@@ -29,6 +29,20 @@ npx wrangler deploy
 The site is set in three open-source faces, each under the SIL Open Font License: [Besley](https://github.com/indestructible-type/Besley) by Owen Earl, a Clarendon, for the name and the titles; [Special Gothic](https://github.com/google/fonts/tree/main/ofl/specialgothic) by Alistair McCready for text; and [TT2020](https://github.com/ctrlcctrlv/TT2020) by Fredrick Brennan, a typewriter face, for commands and commit hashes. The files in `site/assets/type/` are Latin subsets made with `pyftsubset`, and each sits beside its licence. None of the three licences reserves the font name, so the subsets keep their names.
 
 The typewriter's own markings, its name badge, rating plate, meter figures and paper scale, are in Preussische IV 44 Ausgabe 3 by Peter Wiegel, his drawing of the lettering the Prussian state railways prescribed for their rolling stock in 1905, from which DIN 1451 later came. It is licensed under [Creative Commons Attribution 3.0 Germany](http://creativecommons.org/licenses/by/3.0/de/). The unchanged file and its terms are in `artwork/type/wiegel/`; the site itself carries only pictures and a model made with it.
+
+## Likeness
+
+The portrait in the opening is cut from a ten-second recording of a low-poly bust turning in place. At the top of the page it is one still picture. On scroll it turns, from facing the reader to his back, and has finished by the time the next sheet has risen to his chin. `turnLikeness` in `site/developer.js` draws the frame the scroll calls for onto a small canvas, and only when that frame changes. Reduced motion and data saving keep the still.
+
+The turn is 48 frames, taken at equal steps of movement, packed eight to a sheet in two sizes in `site/assets/likeness/`. The recording itself is not in the repository. To rebuild from it, with ffmpeg, numpy, opencv-python and Pillow:
+
+```sh
+ffmpeg -i portrait.mp4 -start_number 0 frames/f%03d.png
+python3 artwork/likeness/cut.py frames silhouettes.npy   # the figure in each frame, without its backdrop
+python3 artwork/likeness/pack.py frames silhouettes.npy  # the sheets, and their digest in the page's addresses
+```
+
+`cut.py` finds the figure by what moves between frames and settles its outline on the picture's own edges. It uses the recording up to the back view only: after that the backdrop itself begins to move and lights come on. `pack.py` stamps one digest of all the pictures into `site/index.html` and `site/developer.js`, because pictures under `/assets/` are cached for a day.
 
 ## Project graphics
 
