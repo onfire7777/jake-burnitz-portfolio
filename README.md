@@ -32,9 +32,9 @@ The typewriter's own markings, its name badge, rating plate, meter figures and p
 
 ## Likeness
 
-The portrait in the opening is cut from a ten-second recording of a low-poly bust turning in place. At the top of the page it is one still picture. On scroll it turns, from facing the reader to his back, and has finished by the time the next sheet has risen to his chin. `turnLikeness` in `site/developer.js` draws the frame the scroll calls for onto a small canvas, and only when that frame changes. Reduced motion and data saving keep the still.
+The portrait in the opening is cut from a ten-second recording of a low-poly bust turning in place. At the top of the page it is one still picture. On scroll it turns, from facing the reader to his back, and has finished by the time the next sheet has risen to his chin, or, on a phone too short for that, just before his head reaches the top of the screen. `turnLikeness` in `site/developer.js` draws the frame the scroll calls for onto a small canvas, and only when that frame changes. Reduced motion and data saving keep the still.
 
-The turn is 48 frames, taken at equal steps of movement, packed eight to a sheet in two sizes in `site/assets/likeness/`. The recording itself is not in the repository. To rebuild from it, with ffmpeg, numpy, opencv-python and Pillow:
+The turn is 48 frames, taken at equal steps of movement, packed eight to a sheet in two sizes in `site/assets/likeness/` (640 wide for wide windows, 480 for one column). The last fifth of each fades out, so he ends in the paper and not on the straight edge where the recording cuts him off. The recording itself is not in the repository. To rebuild from it, with ffmpeg, numpy, opencv-python and Pillow:
 
 ```sh
 ffmpeg -i portrait.mp4 -start_number 0 frames/f%03d.png

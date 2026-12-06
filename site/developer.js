@@ -153,21 +153,28 @@ function turnLikeness() {
     PER = 8,
     COLUMNS = 4;
   const size = matchMedia("(max-width: 900px)").matches ? "s" : "l";
-  const width = size === "s" ? 320 : 640,
-    height = size === "s" ? 258 : 516;
+  const width = size === "s" ? 480 : 640,
+    height = size === "s" ? 387 : 516;
   const pen = canvas.getContext("2d");
   let frames,
+    travel = 0,
     end = 1,
     shown = 0,
     waiting = false;
-  // The scroll at which the sheet sliding over this one reaches his chin.
-  // This sheet stays where it is from the moment its foot meets the foot of
-  // the window, and the next one then rises a pixel for every pixel scrolled.
+  // The scroll by which he has turned his back: when the sheet sliding over
+  // this one reaches his chin, or, on a window so short that he leaves by the
+  // top of it first, just before his head gets there. This sheet scrolls
+  // until its foot meets the foot of the window and then stays, and the next
+  // one rises a pixel for every pixel scrolled. How far it scrolls first is
+  // read from its own sticky offset, which is in small-window units and so
+  // does not change as a phone's address bar comes and goes.
   function measure() {
     const box = figure.getBoundingClientRect();
-    const paper = sheet.getBoundingClientRect();
-    const chin = box.top - paper.top + box.height * 0.4;
-    end = Math.max(1, 2 * sheet.offsetHeight - innerHeight - chin);
+    const head = box.top - sheet.getBoundingClientRect().top;
+    const offset = -parseFloat(getComputedStyle(sheet).top);
+    if (Number.isFinite(offset)) travel = offset;
+    const covered = sheet.offsetHeight + travel - head - box.height * 0.4;
+    end = Math.max(1, travel > head - 16 ? head - 16 : covered);
     turn();
   }
   function draw() {
@@ -193,7 +200,7 @@ function turnLikeness() {
       const sheets = await Promise.all(
         Array.from({ length: COUNT / PER }, async (_, n) => {
           const answer = await fetch(
-            `assets/likeness/turn-${size}-${n}.webp?v=aca71a8ec0`,
+            `assets/likeness/turn-${size}-${n}.webp?v=4e63ce75a1`,
           );
           if (!answer.ok) throw new Error(answer.status);
           return createImageBitmap(await answer.blob());
