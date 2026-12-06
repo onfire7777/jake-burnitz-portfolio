@@ -75,7 +75,10 @@
   --mono: "TT2020", "Courier New", Courier, monospace;
   /* Five sizes and three weights, used everywhere. Title is Besley; the rest
      is Special Gothic. Lede is a sheet's opening sentence, say is a spoken
-     line or a film's title, small is every label, fact and link row. */
+     line or a film's title, small is every label, fact and link row.
+     Small and body are the same at every width. The three large sizes
+     follow the window and keep their steps: lede stands a third above say
+     here, a quarter above it on one column. */
   --t-small: 0.9375rem;
   --t-body: 1.0625rem;
   --t-say: clamp(1.35rem, 2.3vw, 2.5rem);
@@ -132,6 +135,10 @@ body {
 p {
   text-wrap: pretty;
 }
+/* A hyphenated word in a large line is not split at its hyphen. */
+.keep {
+  white-space: nowrap;
+}
 h1,
 h2,
 p,
@@ -170,11 +177,13 @@ button {
   padding: 0;
   cursor: pointer;
 }
-/* The typewriter is small on its body, so it is set larger to sit level with
-   the text around it. The line height keeps that from opening the line. */
+/* The typewriter is small on its body: its x-height is 0.42 of its size
+   against 0.51 for the text face. Set 1.21 times larger, its small letters
+   stand as tall as the text around it. The line height keeps that from
+   opening the line. */
 code {
   font-family: var(--mono);
-  font-size: 1.14em;
+  font-size: 1.21em;
   line-height: 1;
 }
 :focus-visible {
@@ -515,6 +524,14 @@ code {
      not its frame, on the grid. */
   margin: -5.2vw calc(var(--pad) * -1) -2.6vw 0;
 }
+/* In a small desk window the typed sheet would rise to within a few pixels
+   of the label at the head of the sheet, so this stage starts lower there:
+   14px lower at 901px, less as the window widens, nothing from 1310px. */
+@media (min-width: 901px) {
+  .plate-voice .stage {
+    margin-top: max(-5.2vw, 44.9px - 8.63vw);
+  }
+}
 /* A two-line title sits above the shelf, so this stage starts lower. */
 .plate-skills .stage {
   margin-top: 0.8vw;
@@ -596,6 +613,7 @@ code {
   font-weight: var(--w-lede);
   line-height: 1.12;
   letter-spacing: var(--track-say);
+  text-wrap: balance;
   /* The opening quotation mark hangs in the margin by its own width. */
   text-indent: -0.38em;
 }
@@ -605,6 +623,7 @@ code.said {
   font-size: calc(var(--t-say) * 0.92);
   line-height: 1.26;
   text-indent: 0;
+  text-wrap: pretty;
 }
 .answer {
   margin-top: 1.15rem;
@@ -651,6 +670,9 @@ code.said {
 }
 .facts dt {
   color: var(--soft);
+}
+.facts dd {
+  text-wrap: balance;
 }
 .links {
   grid-column: 11 / -1;
@@ -853,13 +875,14 @@ code.said {
   grid-row: 1;
 }
 .films-intro {
-  grid-column: 1 / 7;
+  grid-column: 1 / 10;
   grid-row: 2;
   margin-top: var(--gap);
-  font-size: var(--t-say);
+  font-size: var(--t-lede);
   font-weight: var(--w-lede);
-  line-height: 1.12;
+  line-height: 1.07;
   letter-spacing: var(--track-say);
+  text-wrap: balance;
 }
 .film-list {
   grid-column: 1 / -1;
@@ -890,6 +913,7 @@ code.said {
   font-weight: var(--w-lede);
   line-height: 1.12;
   letter-spacing: var(--track-say);
+  text-wrap: balance;
 }
 .film-go {
   grid-column: 11 / -1;
@@ -1061,10 +1085,12 @@ body > .masthead {
 /* Narrow screens get their own arrangement: one column, the object first
    and wider than the screen, and rows tall enough for a thumb. */
 @media (max-width: 900px) {
+  /* The same five sizes. Say is never under 1.22 of the body, lede is 1.25
+     of say, and from 617px up both are within a pixel or two of what they
+     are on a 1440px desk. */
   :root {
-    --t-small: 1rem;
-    --t-say: clamp(1.4rem, 5.8vw, 2.3rem);
-    --t-lede: clamp(1.6rem, 6.6vw, 2.6rem);
+    --t-say: clamp(1.3rem, 5.45vw, 2.1rem);
+    --t-lede: calc(var(--t-say) * 1.25);
     --t-title: clamp(2.5rem, 11.4vw, 6rem);
     --gap: 32px;
     --lead: clamp(40px, 11vw, 80px);
@@ -1090,8 +1116,8 @@ body > .masthead {
      adds, so the row stays the height it was. */
   .masthead nav a,
   .sound-toggle {
-    padding: 10.5px 0;
-    margin: -4.5px 0;
+    padding: 11px 0;
+    margin: -5px 0;
   }
   .plate,
   .films,
@@ -1136,7 +1162,6 @@ body > .masthead {
   .statement {
     margin-top: 34px;
     line-height: 1.1;
-    text-wrap: pretty;
   }
   .contents a {
     padding-block: 0.85rem;
@@ -1154,9 +1179,6 @@ body > .masthead {
   .about h2,
   .not-found h1 {
     line-height: 0.92;
-  }
-  .plate-skills h2 {
-    font-size: clamp(2.1rem, 9.3vw, 5rem);
   }
   .kind {
     margin-top: 0.8rem;
@@ -1201,9 +1223,6 @@ body > .masthead {
   .facts.reach {
     margin-top: var(--gap);
   }
-  .channels {
-    font-size: var(--t-small);
-  }
   .facts > div {
     padding: 0.8rem 0;
   }
@@ -1240,17 +1259,12 @@ body > .masthead {
   .film-title {
     grid-column: auto;
   }
-  /* Beside its picture a title has under two thirds of the width, so it
-     takes the step between body and say. */
-  .film-title {
-    font-size: clamp(1.1rem, 4.7vw, 1.9rem);
-  }
   .film-go {
     display: none;
   }
-  .about-lead {
+  .about-lead,
+  .films-intro {
     line-height: 1.1;
-    text-wrap: pretty;
   }
   .colophon {
     display: grid;
