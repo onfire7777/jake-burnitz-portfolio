@@ -127,3 +127,102 @@ function stackSheets() {
   );
 }
 stackSheets();
+
+// The likeness turns with the scroll: he faces the reader at the top of the
+// page and has turned his back by the time the next sheet has risen to his
+// chin. The turn is 48 cut-out frames of a recording, packed eight to a sheet
+// (artwork/likeness/pack.py). They are fetched once the page has loaded and
+// decoded off the main thread; until then, and for readers who ask for less
+// motion or less data, he is the still picture. A frame is one small drawImage,
+// made only when the scroll has moved him on to another frame.
+function turnLikeness() {
+  const figure = document.querySelector(".likeness");
+  const canvas = figure?.querySelector("canvas");
+  const sheet = figure?.closest(".sheet");
+  if (
+    !canvas ||
+    !sheet ||
+    !("createImageBitmap" in window) ||
+    !("ResizeObserver" in window) ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    navigator.connection?.saveData
+  )
+    return;
+  const COUNT = 48,
+    PER = 8,
+    COLUMNS = 4;
+  const size = matchMedia("(max-width: 900px)").matches ? "s" : "l";
+  const width = size === "s" ? 320 : 640,
+    height = size === "s" ? 258 : 516;
+  const pen = canvas.getContext("2d");
+  let frames,
+    end = 1,
+    shown = 0,
+    waiting = false;
+  // The scroll at which the sheet sliding over this one reaches his chin.
+  // This sheet stays where it is from the moment its foot meets the foot of
+  // the window, and the next one then rises a pixel for every pixel scrolled.
+  function measure() {
+    const box = figure.getBoundingClientRect();
+    const paper = sheet.getBoundingClientRect();
+    const chin = box.top - paper.top + box.height * 0.4;
+    end = Math.max(1, 2 * sheet.offsetHeight - innerHeight - chin);
+    turn();
+  }
+  function draw() {
+    waiting = false;
+    const frame = Math.round(
+      Math.min(1, Math.max(0, scrollY / end)) * (COUNT - 1),
+    );
+    if (frame === shown) return;
+    shown = frame;
+    figure.classList.toggle("is-turning", frame > 0);
+    if (!frame) return;
+    pen.clearRect(0, 0, width, height);
+    pen.drawImage(frames[frame], 0, 0);
+  }
+  function turn() {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(draw);
+  }
+  async function load() {
+    try {
+      const sheets = await Promise.all(
+        Array.from({ length: COUNT / PER }, async (_, n) => {
+          const answer = await fetch(
+            `assets/likeness/turn-${size}-${n}.webp?v=aca71a8ec0`,
+          );
+          if (!answer.ok) throw new Error(answer.status);
+          return createImageBitmap(await answer.blob());
+        }),
+      );
+      // One small picture per frame, so no step of the turn has a whole
+      // sheet to hand to the graphics chip.
+      frames = await Promise.all(
+        Array.from({ length: COUNT }, (_, frame) => {
+          const place = frame % PER;
+          return createImageBitmap(
+            sheets[(frame - place) / PER],
+            (place % COLUMNS) * width,
+            Math.floor(place / COLUMNS) * height,
+            width,
+            height,
+          );
+        }),
+      );
+      for (const one of sheets) one.close();
+    } catch {
+      return; // he stays the still picture
+    }
+    canvas.width = width;
+    canvas.height = height;
+    canvas.hidden = false;
+    new ResizeObserver(measure).observe(sheet);
+    addEventListener("resize", measure);
+    addEventListener("scroll", turn, { passive: true });
+  }
+  if (document.readyState === "complete") load();
+  else addEventListener("load", load, { once: true });
+}
+turnLikeness();
