@@ -161,12 +161,18 @@ img {
 }
 a {
   color: inherit;
+}
+/* Every link answers the pointer the same way: its rule is 1px at rest and
+   2px under the pointer, in the sheet's accent. */
+a,
+.video-heading button {
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
-a:hover {
+a:hover,
+.video-heading button:hover {
   text-decoration-thickness: 2px;
 }
 button {
@@ -303,20 +309,27 @@ code {
   display: flex;
   gap: clamp(18px, 2.4vw, 40px);
 }
-.masthead nav a,
 .contents a,
-.film-list a,
-.colophon a {
+.film-list a {
   text-decoration: none;
 }
-/* Links that sit without an underline get the house one on hover. */
+/* A link that sits without a rule carries it all the same, in no colour, so
+   that under the pointer it comes up like every other: 2px, in the accent. */
+.masthead nav a,
+.colophon a,
+.colophon button,
+.sound-toggle,
+.film-title {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
 .masthead nav a:hover,
 .colophon a:hover,
 .colophon button:hover,
 .sound-toggle:hover {
-  text-decoration: underline;
   text-decoration-color: var(--accent);
-  text-underline-offset: 0.22em;
 }
 
 .sound {
@@ -600,12 +613,14 @@ code {
   border-top: 0.38em solid transparent;
   border-bottom: 0.38em solid transparent;
 }
-.ask summary:hover .verb::before {
-  transform: translateX(3px);
+/* The arrow leans toward the line under the pointer, and points down once
+   the answer is open. The two are separate properties so each keeps its own
+   time: the lean is quick, the turn takes as long as the answer's opening. */
+.ask:not([open]) summary:hover .verb::before {
+  translate: 3px 0;
 }
-.ask[open] .verb::before,
-.ask[open] summary:hover .verb::before {
-  transform: rotate(90deg);
+.ask[open] .verb::before {
+  rotate: 90deg;
 }
 .said {
   display: block;
@@ -688,10 +703,14 @@ code.said {
 
 /* The one authored movement: a sentence lights up in reading order, the way
    a transcript fills in while someone speaks. It runs once for the opening
-   statement and once each time a project answers. */
+   statement and once each time a project answers.
+
+   The voice keeps one pace: the light advances sixty characters a second,
+   and a letter takes 0.4s to come up. So a sentence's time is its length,
+   and --chars is the count of its characters. */
 @keyframes speak {
-  to {
-    background-position: 0 0;
+  from {
+    background-position: 100% 0;
   }
 }
 @keyframes signal {
@@ -706,35 +725,68 @@ code.said {
 }
 @media (prefers-reduced-motion: no-preference) {
   @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+    /* The picture behind the letters is the sentence in ink, the soft edge
+       of the light (10em, the 0.4s above), then the sentence again, dim. At
+       rest it shows the ink. A sentence that speaks starts from the dim end
+       and is drawn across, so it is whole again when the voice stops. */
     .spoken {
+      --edge: 10em;
       background: linear-gradient(
           90deg,
-          var(--ink) 0 44%,
-          color-mix(in srgb, var(--ink) 24%, transparent) 55% 100%
+          var(--ink) 0 calc(50% - var(--edge) / 2),
+          color-mix(in srgb, var(--ink) 24%, transparent)
+            calc(50% + var(--edge) / 2) 100%
         )
-        100% 0 / 222% 100% no-repeat;
+        0 0 / calc(200% + var(--edge)) 100% no-repeat;
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: speak 2.3s linear 0.2s both;
+    }
+    /* An answer speaks from the moment it opens, every time it opens. */
+    .statement .spoken,
+    .ask[open] .spoken {
+      animation: speak calc(var(--chars, 190) * 1s / 60 + 0.4s) linear 0.2s
+        both;
     }
     .statement .spoken {
-      animation-duration: 2.6s;
+      --chars: 113;
+      /* After the name: its last letter starts at 0.87s. */
       animation-delay: 1.15s;
+    }
+    #voice-answer .spoken {
+      --chars: 198;
+    }
+    #memory-test .spoken {
+      --chars: 188;
+    }
+    #skills-answer .spoken {
+      --chars: 193;
     }
   }
   .sound.is-playing .vinyl {
     animation: turn 2.4s linear infinite;
   }
+  /* Two times and one curve for everything that answers the reader. A
+     change in place takes --quick: the rule under a link, a colour, the
+     arrow's lean. A change that travels takes --slow: an answer opening and
+     the arrow turning with it, the strip crossing a contents row. What runs
+     at a steady rate is linear instead: the voice, the record, the shade. */
+  a,
+  button,
+  .contents span,
+  .film-title,
+  .film-go {
+    transition: var(--quick) var(--ease);
+    transition-property: color, text-decoration-color,
+      text-decoration-thickness;
+  }
   .verb::before {
-    transition: transform var(--quick) var(--ease);
+    transition:
+      translate var(--quick) var(--ease),
+      rotate var(--slow) var(--ease);
   }
   .contents a::before {
     transition: clip-path var(--slow) var(--ease);
-  }
-  .contents a,
-  .contents span {
-    transition: color var(--quick) linear;
   }
   /* An answer opens to its own height instead of snapping. */
   @supports selector(::details-content) {
@@ -863,7 +915,9 @@ code.said {
   }
 }
 @media (forced-colors: active) {
-  .spoken {
+  .spoken,
+  .statement .spoken,
+  .ask[open] .spoken {
     background: none;
     -webkit-text-fill-color: currentColor;
     animation: none;
@@ -914,6 +968,8 @@ code.said {
   line-height: 1.12;
   letter-spacing: var(--track-say);
   text-wrap: balance;
+  /* Larger type, so its rule sits closer in proportion. */
+  text-underline-offset: 0.16em;
 }
 .film-go {
   grid-column: 11 / -1;
@@ -923,10 +979,7 @@ code.said {
 }
 @media (hover: hover) {
   .film-list a:hover .film-title {
-    text-decoration: underline;
     text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.16em;
   }
   .film-list a:hover .film-go {
     color: var(--ink);
@@ -1028,11 +1081,6 @@ code.said {
 #video-title {
   font-size: var(--t-body);
   font-weight: var(--w-strong);
-}
-.video-heading button {
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-underline-offset: 0.22em;
 }
 #video-player iframe {
   display: block;
